@@ -215,9 +215,10 @@ public class Caja {
 
     /**
      * Guarda una venta cobrada: descuenta existencias y acumula las piezas,
-     * importes y totales en el día actual.
+     * importes y totales en el día actual. Es público porque el módulo
+     * Servidor (modo web) también lo usa para registrar sus ventas.
      */
-    private static void registrarVenta(ArrayList<Integer> productos, ArrayList<Integer> cantidades,
+    public static void registrarVenta(ArrayList<Integer> productos, ArrayList<Integer> cantidades,
                                        double subtotal, double descuento, double iva, double total) {
         int dia = Datos.diaActual;
         for (int r = 0; r < productos.size(); r++) {
@@ -328,16 +329,27 @@ public class Caja {
         imprimirCorte(dia);
         Consola.escribir("");
         if (Consola.leerSiNo("¿Cerrar el " + Datos.DIAS[dia] + "? Ya no se podrán registrar ventas en ese día (s/n): ")) {
-            if (dia < Datos.NUM_DIAS - 1) {
-                Datos.diaActual++;
+            avanzarDia();
+            if (Datos.semanaCerrada) {
+                Consola.mostrarExito("Se cerró el viernes y terminó la semana. Consulta los reportes semanales.");
+            } else {
                 Consola.mostrarExito("Día cerrado. Las ventas ahora se registran en "
                         + Datos.DIAS[Datos.diaActual] + ".");
-            } else {
-                Datos.semanaCerrada = true;
-                Consola.mostrarExito("Se cerró el viernes y terminó la semana. Consulta los reportes semanales.");
             }
         }
         Consola.pausa();
+    }
+
+    /**
+     * Pasa al siguiente día hábil. Si el día que se cierra es el viernes, en
+     * lugar de avanzar se cierra la semana. Lo usan la caja y el Servidor.
+     */
+    public static void avanzarDia() {
+        if (Datos.diaActual < Datos.NUM_DIAS - 1) {
+            Datos.diaActual++;
+        } else {
+            Datos.semanaCerrada = true;
+        }
     }
 
     /**

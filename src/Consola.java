@@ -30,6 +30,9 @@ public class Consola {
     /** true si el programa usa ventanas; false si usa la consola. */
     private static boolean modoVentanas = false;
 
+    /** true si se eligió el modo web (lo atiende el módulo Servidor). */
+    private static boolean modoWeb = false;
+
     /** Texto acumulado que se mostrará en la siguiente ventana (modo ventanas). */
     private static String pantalla = "";
 
@@ -62,18 +65,29 @@ public class Consola {
     // ------------------------------------------------------------------
 
     /**
-     * Pregunta con una ventana si el programa se usará con ventanas o con la
-     * consola. Si se cierra la ventana sin elegir, se usa la consola.
+     * Pregunta con una ventana si el programa se usará con ventanas, con la
+     * consola o en el navegador (web). Si se cierra la ventana sin elegir, se
+     * usa la consola.
      */
     public static void elegirModo() {
         configurarEstilo();
-        String[] modos = {"Ventanas", "Consola"};
+        String[] modos = {"Ventanas", "Consola", "Web"};
         String mensaje = "<html>" + encabezado("SIGIP")
                 + "<br>Sistema de Gestión de Inventario y Punto de Venta"
                 + "<br><br><b>¿Cómo quieres usar el sistema?</b></html>";
         int eleccion = JOptionPane.showOptionDialog(null, mensaje, TITULO_VENTANA,
                 JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, modos, modos[0]);
         modoVentanas = (eleccion == 0);
+        modoWeb = (eleccion == 2);
+    }
+
+    /**
+     * Indica si se eligió el modo web.
+     *
+     * @return true si el sistema se usará en el navegador
+     */
+    public static boolean esModoWeb() {
+        return modoWeb;
     }
 
     /**

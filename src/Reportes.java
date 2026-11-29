@@ -87,7 +87,7 @@ public class Reportes {
      * @param existencia piezas disponibles
      * @return "AGOTADO", "BAJO" u "OK"
      */
-    private static String estadoExistencia(int existencia) {
+    public static String estadoExistencia(int existencia) {
         if (existencia == 0) {
             return "AGOTADO";
         } else if (existencia <= Datos.EXISTENCIA_BAJA) {

@@ -14,18 +14,32 @@
  *   Reportes    -> reporte de inventario y reportes semanales de ventas
  *   Consola     -> lectura y validación de datos, formato de pantalla
  *   Datos       -> datos en memoria y reglas del negocio
+ *   Servidor    -> modo web: atiende a la página web/index.html
  */
 public class Main {
 
     /**
      * Inicia el sistema.
      *
-     * @param args si se ejecuta como "java Main consola" se usa la consola
-     *             directamente, sin preguntar el modo
+     * @param args "consola" usa la consola directamente y "web" levanta el
+     *             servidor web directamente, sin preguntar el modo
      */
     public static void main(String[] args) {
-        if (args.length == 0 || !args[0].equals("consola")) {
+        String modo = "";
+        if (args.length > 0) {
+            modo = args[0];
+        }
+
+        if (modo.equals("web")) {
+            Servidor.iniciar(false);
+            return;
+        }
+        if (!modo.equals("consola")) {
             Consola.elegirModo();
+            if (Consola.esModoWeb()) {
+                Servidor.iniciar(true);
+                return;
+            }
         }
 
         Consola.titulo("SIGIP - Sistema de Gestión de Inventario y Punto de Venta");

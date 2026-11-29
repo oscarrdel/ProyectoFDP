@@ -22,13 +22,25 @@ javac -d out src/*.java
 java -cp out Main
 ```
 
-Al iniciar, una ventana pregunta si se quiere usar el sistema con **ventanas** (cuadros de diálogo con botones, hechos con `JOptionPane`) o con la **consola**. Para entrar directo en modo consola, sin la pregunta:
+Al iniciar, una ventana pregunta si se quiere usar el sistema con **ventanas** (cuadros de diálogo con botones, hechos con `JOptionPane`), con la **consola** o en la **web**. Para entrar directo en modo consola, sin la pregunta:
 
 ```powershell
 java -cp out Main consola
 ```
 
 También se puede abrir la carpeta `src` en cualquier IDE (NetBeans, IntelliJ, VS Code) y ejecutar `Main.java`.
+
+### Modo web
+
+Con la opción **Web**, Java levanta un servidor en `http://localhost:8080` y abre el navegador con la página `web/index.html`. Java hace todos los cálculos y la página solo los muestra. No necesita internet. Para apagar el servidor se presiona **Aceptar** en la ventana "Servidor web".
+
+Para entrar directo en modo web, sin la pregunta (se apaga con `Ctrl+C`):
+
+```powershell
+java -cp out Main web
+```
+
+El programa debe ejecutarse **desde la carpeta del proyecto**, porque ahí busca `web/index.html`.
 
 ## Estructura del código
 
@@ -40,6 +52,8 @@ También se puede abrir la carpeta `src` en cualquier IDE (NetBeans, IntelliJ, V
 | `src/Reportes.java` | Reporte de inventario y reportes de ventas por producto y por día |
 | `src/Consola.java` | Único módulo que muestra y lee datos, en modo consola o ventanas; validación de lo que escribe el usuario |
 | `src/Datos.java` | Datos en memoria (listas paralelas y arreglos) y reglas del negocio |
+| `src/Servidor.java` | Modo web: servidor HTTP que valida, usa los cálculos de Caja y contesta en JSON |
+| `web/index.html` | Página del modo web (HTML, CSS y JavaScript en un solo archivo, sin internet) |
 
 ## Reglas del negocio
 

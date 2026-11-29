@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGIP · Cafetería universitaria</title>
+<!--
+  SIGIP - Interfaz web.
+  Esta página NO calcula nada del negocio: solo muestra datos y le pide todo
+  a Java (módulo Servidor) con fetch(). Todo está en este archivo (HTML, CSS y
+  JavaScript) y no usa internet, para que funcione en la feria sin red.
+-->
+<style>
+  /* ------------------------------------------------------------------
+     Colores: se definen una sola vez y cambian con el modo oscuro
+     ------------------------------------------------------------------ */
+  :root {
+    --fondo: #F2F6F7;
+    --superficie: #FFFFFF;
+    --superficie-2: #EAF1F3;
+    --texto: #14232A;
+    --texto-suave: #5A6C73;
+    --borde: #D5E0E4;
+    --primario: #467886;          /* azul de la portada */
+    --primario-fuerte: #2E5966;
+    --primario-suave: #DCEBEF;
+    --acento: #D98E3A;            /* color café */
+    --acento-suave: #FBEAD4;
+    --exito: #1E8449;
+    --exito-suave: #DCF2E4;
+    --error: #C0392B;
+    --error-suave: #FBE0DD;
+    --aviso: #A86B12;
+    --aviso-suave: #FCEFD2;
+    --sombra: 0 8px 24px rgba(20, 35, 42, .08);
+    --radio: 18px;
+  }
+  [data-tema="oscuro"] {
+    --fondo: #0D161A;
+    --superficie: #15232A;
+    --superficie-2: #1C2E36;
+    --texto: #EAF3F5;
+    --texto-suave: #9BB0B8;
+    --borde: #2A3F48;
+    --primario: #6DB3C5;
+    --primario-fuerte: #93CCDA;
+    --primario-suave: #1E3A44;
+    --acento: #F2B266;
+    --acento-suave: #3B2D1A;
+    --exito: #4CC37E;
+    --exito-suave: #15362A;
+    --error: #F2736A;
+    --error-suave: #3E201D;
+    --aviso: #F2C14E;
+    --aviso-suave: #3A3117;
+    --sombra: 0 8px 28px rgba(0, 0, 0, .4);
+  }
+
+  * { box-sizing: border-box; }
+  html { font-size: 17px; }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    line-height: 1.4;
+    transition: background .25s, color .25s;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  .numero { font-variant-numeric: tabular-nums; }
+
+  /* ------------------------------------------------------------------
+     Encabezado
+     ------------------------------------------------------------------ */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 12px 24px;
+    /* Siempre el azul de la portada, también en modo oscuro (letras blancas legibles) */
+    background: linear-gradient(120deg, #24505C, #467886);
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
+  }
+  .marca { display: flex; align-items: center; gap: 12px; margin-right: 8px; }
+  .marca .logo {
+    width: 46px; height: 46px; border-radius: 14px;
+    display: grid; place-items: center; font-size: 26px;
+    background: rgba(255, 255, 255, .18);
+  }
+  .marca b { font-size: 1.35rem; letter-spacing: .5px; display: block; }
+  .marca small { opacity: .85; font-size: .8rem; }
+  nav { display: flex; gap: 6px; background: rgba(0, 0, 0, .15); padding: 5px; border-radius: 14px; }
+  nav button {
+    border: 0; background: transparent; color: #fff; cursor: pointer;
+    padding: 9px 18px; border-radius: 10px; font-weight: 600; opacity: .85;
+  }
+  nav button:hover { opacity: 1; background: rgba(255, 255, 255, .12); }
+  nav button.activa { background: #fff; color: #24505C; opacity: 1; }
+  .derecha { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .chip-dia {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .16);
+    font-weight: 600;
+  }
+  .chip-dia .punto { width: 10px; height: 10px; border-radius: 50%; background: #7CF0A8; box-shadow: 0 0 0 4px rgba(124, 240, 168, .25); }
+  .chip-dia.cerrada .punto { background: #FF8A80; box-shadow: 0 0 0 4px rgba(255, 138, 128, .25); }
+  .boton-encabezado {
+    border: 1px solid rgba(255, 255, 255, .45); background: transparent; color: #fff;
+    padding: 8px 14px; border-radius: 12px; cursor: pointer; font-weight: 600;
+  }
+  .boton-encabezado:hover { background: rgba(255, 255, 255, .14); }
+
+  main { padding: 22px 24px 40px; max-width: 1500px; margin: 0 auto; }
+  .oculta { display: none !important; }
+
+  /* ------------------------------------------------------------------
+     Piezas comunes
+     ------------------------------------------------------------------ */
+  .tarjeta {
+    background: var(--superficie); border: 1px solid var(--borde);
+    border-radius: var(--radio); box-shadow: var(--sombra); padding: 20px;
+  }
+  h2 { margin: 0 0 14px; font-size: 1.35rem; }
+  h3 { margin: 0 0 12px; font-size: 1.1rem; }
+  .boton {
+    border: 0; cursor: pointer; border-radius: 12px; padding: 11px 18px;
+    font-weight: 700; background: var(--primario); color: #fff;
+    transition: transform .08s, filter .15s, opacity .15s;
+  }
+  .boton:hover { filter: brightness(1.08); }
+  .boton:active { transform: scale(.97); }
+  .boton:disabled { opacity: .45; cursor: not-allowed; filter: none; transform: none; }
+  .boton.secundario { background: var(--superficie-2); color: var(--texto); border: 1px solid var(--borde); }
+  .boton.acento { background: var(--acento); color: #2A1A06; }
+  .boton.peligro { background: var(--error); }
+  .boton.grande { width: 100%; padding: 16px; font-size: 1.2rem; border-radius: 14px; }
+  .campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .campo label { font-weight: 600; font-size: .9rem; color: var(--texto-suave); }
+  .campo input, .campo select, .buscador input {
+    padding: 11px 14px; border-radius: 12px; border: 1px solid var(--borde);
+    background: var(--superficie-2); outline: none;
+  }
+  .campo input:focus, .campo select:focus, .buscador input:focus { border-color: var(--primario); box-shadow: 0 0 0 3px var(--primario-suave); }
+  .mensaje-error { color: var(--error); font-weight: 600; min-height: 1.3em; font-size: .92rem; }
+  .insignia {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: .72rem; font-weight: 800; letter-spacing: .5px;
+  }
+  .insignia.OK { background: var(--exito-suave); color: var(--exito); }
+  .insignia.BAJO { background: var(--aviso-suave); color: var(--aviso); }
+  .insignia.AGOTADO { background: var(--error-suave); color: var(--error); }
+  .vacio { text-align: center; color: var(--texto-suave); padding: 30px 10px; }
+  .vacio .icono { font-size: 54px; display: block; margin-bottom: 8px; }
+
+  /* ------------------------------------------------------------------
+     Caja: tarjetas de productos + ticket lateral
+     ------------------------------------------------------------------ */
+  .caja { display: grid; grid-template-columns: 1fr 420px; gap: 22px; align-items: start; }
+  .barra-caja { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .barra-caja h2 { margin: 0; }
+  .buscador { margin-left: auto; }
+  .buscador input { width: 260px; }
+  .banner {
+    padding: 14px 18px; border-radius: 14px; margin-bottom: 16px; font-weight: 600;
+    background: var(--error-suave); color: var(--error); border: 1px solid var(--error);
+  }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+  .producto {
+    position: relative; text-align: left; cursor: pointer;
+    background: var(--superficie); border: 2px solid var(--borde); border-radius: var(--radio);
+    padding: 16px; box-shadow: var(--sombra);
+    transition: transform .12s, border-color .15s, box-shadow .15s;
+  }
+  .producto:hover { transform: translateY(-3px); border-color: var(--primario); }
+  .producto:disabled { cursor: not-allowed; opacity: .55; transform: none; border-color: var(--borde); }
+  .producto .emoji {
+    width: 62px; height: 62px; border-radius: 16px; display: grid; place-items: center;
+    font-size: 36px; background: var(--acento-suave); margin-bottom: 10px;
+  }
+  .producto .nombre { font-weight: 700; font-size: 1.02rem; min-height: 2.6em; }
+  .producto .precio { font-size: 1.35rem; font-weight: 800; color: var(--primario); margin-top: 4px; }
+  .producto .stock { color: var(--texto-suave); font-size: .85rem; }
+  .producto .insignia { position: absolute; top: 12px; right: 12px; }
+  .producto .en-ticket {
+    position: absolute; top: 10px; left: 10px;
+    min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px;
+    background: var(--acento); color: #2A1A06; font-weight: 800;
+    display: grid; place-items: center; box-shadow: 0 4px 10px rgba(0, 0, 0, .2);
+  }
+  .producto.salto { animation: salto .35s; }
+  @keyframes salto { 40% { transform: scale(1.05); border-color: var(--acento); } }
+
+  .ticket { position: sticky; top: 96px; }
+  .ticket h2 { display: flex; justify-content: space-between; align-items: center; }
+  .lineas { max-height: 38vh; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+  .linea {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center;
+    padding: 10px 0; border-bottom: 1px dashed var(--borde); animation: entrar .25s;
+  }
+  @keyframes entrar { from { opacity: 0; transform: translateX(14px); } }
+  .linea .detalle small { color: var(--texto-suave); display: block; }
+  .control { display: flex; align-items: center; gap: 6px; }
+  .control button {
+    width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--borde);
+    background: var(--superficie-2); cursor: pointer; font-weight: 800;
+  }
+  .control button:disabled { opacity: .4; cursor: not-allowed; }
+  .control span { min-width: 28px; text-align: center; font-weight: 700; }
+  .linea .importe { font-weight: 700; min-width: 92px; text-align: right; }
+  .quitar { border: 0; background: none; color: var(--error); cursor: pointer; font-size: 1.1rem; }
+  .progreso { margin: 16px 0 6px; }
+  .progreso .texto { font-size: .9rem; font-weight: 600; margin-bottom: 6px; }
+  .progreso .barra { height: 12px; border-radius: 999px; background: var(--superficie-2); overflow: hidden; }
+  .progreso .relleno {
+    height: 100%; width: 0; border-radius: 999px;
+    background: linear-gradient(90deg, var(--acento), #F5C77E);
+    transition: width .45s ease;
+  }
+  .progreso.logrado .relleno { background: linear-gradient(90deg, var(--exito), #6FDC9B); }
+  .progreso.logrado .texto { color: var(--exito); }
+  .totales { margin: 10px 0 16px; }
+  .totales div { display: flex; justify-content: space-between; padding: 4px 0; }
+  .totales .descuento { color: var(--exito); }
+  .totales .total {
+    font-size: 1.6rem; font-weight: 800; border-top: 2px solid var(--borde);
+    margin-top: 8px; padding-top: 10px; color: var(--primario-fuerte);
+  }
+  [data-tema="oscuro"] .totales .total { color: var(--primario); }
+  .acciones-ticket { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+
+  /* ------------------------------------------------------------------
+     Tablas (inventario y reportes)
+     ------------------------------------------------------------------ */
+  .envoltura-tabla { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borde); }
+  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .6px; color: var(--texto-suave); background: var(--superficie-2); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total-fila td { font-weight: 800; background: var(--superficie-2); }
+  tr.destacada td { background: var(--acento-suave); }
+  .acciones-fila { display: flex; gap: 6px; justify-content: flex-end; }
+  .acciones-fila .boton { padding: 7px 12px; font-size: .85rem; }
+
+  .inventario { display: grid; grid-template-columns: 360px 1fr; gap: 22px; align-items: start; }
+  .barra-tabla { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .barra-tabla h2 { margin: 0; margin-right: auto; }
+
+  /* ------------------------------------------------------------------
+     Reportes
+     ------------------------------------------------------------------ */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .kpi .etiqueta { color: var(--texto-suave); font-size: .85rem; font-weight: 600; }
+  .kpi .valor { font-size: 1.7rem; font-weight: 800; margin-top: 4px; }
+  .kpi .nota { color: var(--texto-suave); font-size: .85rem; }
+  .graficas { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .grafica svg { width: 100%; height: auto; display: block; }
+  .grafica text { font-family: inherit; }
+  .reportes-tablas { display: grid; gap: 20px; }
+  .resumen-linea { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 12px; color: var(--texto-suave); }
+  .resumen-linea b { color: var(--texto); }
+
+  /* ------------------------------------------------------------------
+     Ventanas emergentes (dialog), ticket final y avisos
+     ------------------------------------------------------------------ */
+  dialog {
+    border: 0; border-radius: 22px; padding: 0; width: min(520px, 94vw);
+    background: var(--superficie); color: var(--texto); box-shadow: 0 30px 80px rgba(0, 0, 0, .35);
+  }
+  dialog::backdrop { background: rgba(8, 16, 20, .55); backdrop-filter: blur(3px); }
+  dialog[open] { animation: aparecer .22s ease-out; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+  .dialogo-cabeza { padding: 18px 22px; background: var(--primario); color: #fff; font-size: 1.2rem; font-weight: 800; }
+  .dialogo-cuerpo { padding: 20px 22px; }
+  .dialogo-pie { padding: 0 22px 20px; display: flex; gap: 10px; justify-content: flex-end; }
+  .total-cobro { text-align: center; margin-bottom: 16px; }
+  .total-cobro small { color: var(--texto-suave); font-weight: 600; }
+  .total-cobro div { font-size: 2.6rem; font-weight: 900; color: var(--primario-fuerte); }
+  [data-tema="oscuro"] .total-cobro div { color: var(--primario); }
+  .rapidos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .rapidos button { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--borde); background: var(--superficie-2); cursor: pointer; font-weight: 700; }
+  .rapidos button:hover { border-color: var(--primario); }
+  #pago { font-size: 1.6rem; font-weight: 800; text-align: center; }
+
+  .recibo-fondo { background: var(--superficie-2); padding: 26px; }
+  .recibo {
+    background: #FFFDF8; color: #1D1D1D; border-radius: 6px; padding: 22px 22px 30px;
+    font-family: Consolas, "Courier New", monospace; font-size: .95rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .18); position: relative;
+    transform-origin: top; animation: imprimir .9s cubic-bezier(.2, .8, .2, 1);
+    /* orilla cortada del papel */
+    -webkit-mask: radial-gradient(circle at 8px 100%, transparent 7px, #000 7.5px) -8px 0 / 16px 100% repeat-x;
+            mask: radial-gradient(circle at 8px 100%, transparent 7px, #000 7.5px) -8px 0 / 16px 100% repeat-x;
+  }
+  @keyframes imprimir {
+    from { clip-path: inset(0 0 100% 0); transform: translateY(-30px); }
+    to   { clip-path: inset(0 0 0 0); transform: translateY(0); }
+  }
+  .recibo h3 { text-align: center; margin: 0 0 4px; font-size: 1.15rem; }
+  .recibo .centro { text-align: center; color: #555; }
+  .recibo hr { border: 0; border-top: 1px dashed #999; margin: 12px 0; }
+  .recibo .fila { display: flex; justify-content: space-between; gap: 10px; }
+  .recibo .grande { font-size: 1.25rem; font-weight: 800; }
+  .recibo .cambio {
+    margin-top: 12px; padding: 12px; border-radius: 8px; text-align: center;
+    background: #DCF2E4; color: #146C3B; font-size: 1.5rem; font-weight: 900;
+    animation: destello 1.2s .8s both;
+  }
+  @keyframes destello { from { opacity: 0; transform: scale(.8); } 60% { transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
+
+  #avisos { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 50; }
+  .aviso {
+    min-width: 300px; max-width: 460px; padding: 14px 18px; border-radius: 14px;
+    font-weight: 600; box-shadow: var(--sombra); border-left: 6px solid;
+    animation: avisoEntrar .3s ease-out; background: var(--superficie);
+  }
+  .aviso.error { border-color: var(--error); color: var(--error); background: var(--error-suave); }
+  .aviso.exito { border-color: var(--exito); color: var(--exito); background: var(--exito-suave); }
+  .aviso.salir { animation: avisoSalir .3s forwards; }
+  @keyframes avisoEntrar { from { opacity: 0; transform: translateY(20px); } }
+  @keyframes avisoSalir { to { opacity: 0; transform: translateX(40px); } }
+
+  /* Pantallas angostas */
+  @media (max-width: 1100px) {
+    .caja, .inventario, .graficas { grid-template-columns: 1fr; }
+    .ticket { position: static; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    main { padding: 14px; }
+    header { padding: 10px 14px; }
+    .buscador input { width: 100%; }
+    .buscador { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">
+    <div class="logo">☕</div>
+    <div><b>SIGIP</b><small>Cafetería universitaria</small></div>
+  </div>
+  <nav>
+    <button data-vista="caja" class="activa">Caja</button>
+    <button data-vista="inventario">Inventario</button>
+    <button data-vista="reportes">Reportes</button>
+  </nav>
+  <div class="derecha">
+    <div class="chip-dia" id="chipDia"><span class="punto"></span><span id="textoDia">Cargando…</span></div>
+    <button class="boton-encabezado" id="botonCorte">Corte del día</button>
+    <button class="boton-encabezado" id="botonTema" title="Cambiar modo claro / oscuro">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============================== CAJA ============================== -->
+  <section id="vista-caja">
+    <div id="bannerCerrada" class="banner oculta">La semana ya está cerrada: no se pueden registrar más ventas. Consulta los reportes.</div>
+    <div class="caja">
+      <div>
+        <div class="barra-caja">
+          <h2>Productos</h2>
+          <div class="buscador"><input id="filtro" placeholder="Filtrar productos…" autocomplete="off"></div>
+        </div>
+        <div id="rejilla" class="rejilla"></div>
+      </div>
+
+      <aside class="tarjeta ticket">
+        <h2>Ticket <button class="boton secundario" id="botonVaciar" style="padding:6px 12px;font-size:.85rem">Vaciar</button></h2>
+        <div id="lineas" class="lineas"></div>
+        <div id="progreso" class="progreso">
+          <div class="texto" id="textoProgreso"></div>
+          <div class="barra"><div class="relleno" id="rellenoProgreso"></div></div>
+        </div>
+        <div class="totales numero">
+          <div><span>Subtotal</span><span id="tSubtotal">$0.00</span></div>
+          <div class="descuento"><span id="tEtiquetaDescuento">Descuento</span><span id="tDescuento">$0.00</span></div>
+          <div><span id="tEtiquetaIva">IVA</span><span id="tIva">$0.00</span></div>
+          <div class="total"><span>Total</span><span id="tTotal">$0.00</span></div>
+        </div>
+        <div class="acciones-ticket">
+          <button class="boton secundario" id="botonCorte2">Corte</button>
+          <button class="boton acento grande" id="botonCobrar" disabled>Cobrar</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ INVENTARIO =========================== -->
+  <section id="vista-inventario" class="oculta">
+    <div class="inventario">
+      <form class="tarjeta" id="formRegistro" autocomplete="off">
+        <h2>Registrar producto</h2>
+        <div class="campo"><label for="rNombre">Nombre</label><input id="rNombre" maxlength="40" placeholder="Ej. Chocolate caliente"></div>
+        <div class="campo"><label for="rPrecio">Precio sin IVA</label><input id="rPrecio" inputmode="decimal" placeholder="Ej. 32.50"></div>
+        <div class="campo"><label for="rExistencia">Existencia inicial (piezas)</label><input id="rExistencia" inputmode="numeric" placeholder="Ej. 20"></div>
+        <div class="mensaje-error" id="rError"></div>
+        <button class="boton grande" type="submit">Registrar</button>
+      </form>
+
+      <div class="tarjeta">
+        <div class="barra-tabla">
+          <h2 id="tituloInventario">Catálogo</h2>
+          <form id="formBuscar" class="buscador" style="display:flex;gap:8px;margin:0">
+            <input id="criterio" placeholder="Código o parte del nombre">
+            <button class="boton" type="submit">Buscar</button>
+            <button class="boton secundario" type="button" id="botonVerTodo">Ver todo</button>
+          </form>
+        </div>
+        <div id="tablaInventario" class="envoltura-tabla"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= REPORTES ============================ -->
+  <section id="vista-reportes" class="oculta">
+    <div class="barra-tabla"><h2>Reportes de la semana</h2><button class="boton secundario" id="botonActualizar">Actualizar</button></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="graficas">
+      <div class="tarjeta grafica"><h3>Total cobrado por día</h3><div id="graficaDias"></div></div>
+      <div class="tarjeta grafica"><h3>Piezas vendidas por producto</h3><div id="graficaProductos"></div></div>
+    </div>
+    <div class="reportes-tablas">
+      <div class="tarjeta"><h3>Ventas de la semana por día</h3><div id="tablaDias" class="envoltura-tabla"></div></div>
+      <div class="tarjeta"><h3>Ventas de la semana por producto (piezas)</h3><div id="tablaProductos" class="envoltura-tabla"></div></div>
+      <div class="tarjeta"><h3>Reporte de inventario</h3><div id="tablaReporteInventario" class="envoltura-tabla"></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============================== VENTANAS ============================== -->
+<dialog id="dlgCobro">
+  <div class="dialogo-cabeza">Cobrar venta</div>
+  <div class="dialogo-cuerpo">
+    <div class="total-cobro"><small>TOTAL A PAGAR</small><div class="numero" id="cobroTotal">$0.00</div></div>
+    <div class="rapidos" id="rapidos"></div>
+    <div class="campo"><label for="pago">Pago recibido del cliente</label><input id="pago" inputmode="decimal" autocomplete="off"></div>
+    <div class="mensaje-error" id="cobroError"></div>
+  </div>
+  <div class="dialogo-pie">
+    <button class="boton secundario" data-cerrar>Cancelar</button>
+    <button class="boton acento" id="botonConfirmarCobro">Confirmar cobro</button>
+  </div>
+</dialog>
+
+<dialog id="dlgRecibo">
+  <div class="recibo-fondo"><div class="recibo" id="recibo"></div></div>
+  <div class="dialogo-pie" style="padding-top:16px"><button class="boton grande" data-cerrar>Nueva venta</button></div>
+</dialog>
+
+<dialog id="dlgCorte">
+  <div class="dialogo-cabeza" id="corteTitulo">Corte del día</div>
+  <div class="dialogo-cuerpo" id="corteCuerpo"></div>
+  <div class="dialogo-pie">
+    <button class="boton secundario" data-cerrar>Cerrar ventana</button>
+    <button class="boton peligro" id="botonCerrarDia">Cerrar el día</button>
+  </div>
+</dialog>
+
+<dialog id="dlgEditar">
+  <div class="dialogo-cabeza" id="editarTitulo">Modificar producto</div>
+  <div class="dialogo-cuerpo">
+    <div class="campo" id="campoQue">
+      <label for="editarCampo">¿Qué quieres cambiar?</label>
+      <select id="editarCampo">
+        <option value="nombre">Nombre</option>
+        <option value="precio">Precio sin IVA</option>
+        <option value="existencias">Existencias reales (conteo físico)</option>
+      </select>
+    </div>
+    <div class="campo"><label for="editarValor" id="editarEtiqueta">Nuevo valor</label><input id="editarValor" autocomplete="off"></div>
+    <div class="mensaje-error" id="editarError"></div>
+  </div>
+  <div class="dialogo-pie">
+    <button class="boton secundario" data-cerrar>Cancelar</button>
+    <button class="boton" id="botonGuardarEdicion">Guardar</button>
+  </div>
+</dialog>
+
+<div id="avisos"></div>
+
+<script>
+/* =====================================================================
+   SIGIP - lógica de la página.
+   Regla de oro: la página NO calcula precios, descuentos, IVA ni totales.
+   Todo eso lo responde Java. Aquí solo se guarda QUÉ hay en el ticket
+   (código y cantidad) y se dibuja lo que Java contesta.
+   ===================================================================== */
+
+const estado = {
+  catalogo: [],     // productos como los manda /api/catalogo
+  ticket: [],       // [{codigo, cantidad}]
+  desglose: null,   // lo que contesta /api/ticket
+  info: null,       // lo que contesta /api/estado (día, reglas)
+  edicion: null     // producto y modo de la ventana de edición
+};
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------- Comunicación con Java ---------- */
+
+// GET si no hay datos; POST (formulario) si los hay. Siempre regresa el JSON.
+async function api(ruta, datos) {
+  const opciones = {};
+  if (datos) {
+    opciones.method = "POST";
+    opciones.headers = { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" };
+    opciones.body = new URLSearchParams(datos);
+  }
+  try {
+    const respuesta = await fetch(ruta, opciones);
+    return await respuesta.json();
+  } catch (e) {
+    return { ok: false, error: "No hay conexión con el SIGIP. ¿Sigue abierto el programa en Java?" };
+  }
+}
+
+// El ticket viaja como texto "codigo:cantidad,codigo:cantidad"
+function ticketComoTexto() {
+  return estado.ticket.map((r) => r.codigo + ":" + r.cantidad).join(",");
+}
+
+/* ---------- Utilidades de pantalla ---------- */
+
+const formatoDinero = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+function dinero(n) { return formatoDinero.format(n).replace("MX", ""); }
+
+function esc(texto) {
+  return String(texto).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function aviso(mensaje, tipo) {
+  const caja = document.createElement("div");
+  caja.className = "aviso " + (tipo || "exito");
+  caja.textContent = (tipo === "error" ? "✖ " : "✔ ") + mensaje;
+  $("avisos").appendChild(caja);
+  setTimeout(() => { caja.classList.add("salir"); setTimeout(() => caja.remove(), 320); }, tipo === "error" ? 5200 : 3500);
+}
+
+// Dibujo de cada producto según su nombre (solo decoración)
+function emojiDe(nombre) {
+  const n = nombre.toLowerCase();
+  const tabla = [
+    ["capuch", "☕"], ["café", "☕"], ["cafe", "☕"], ["latte", "☕"], ["té", "🍵"], ["te ", "🍵"], ["chai", "🍵"],
+    ["sándwich", "🥪"], ["sandwich", "🥪"], ["bagel", "🥯"], ["galleta", "🍪"], ["muffin", "🧁"], ["pastel", "🍰"],
+    ["agua", "💧"], ["jugo", "🧃"], ["refresco", "🥤"], ["torta", "🥙"], ["chocolate", "🍫"], ["pan", "🥐"],
+    ["fruta", "🍎"], ["ensalada", "🥗"], ["pizza", "🍕"], ["hamburguesa", "🍔"], ["dona", "🍩"]
+  ];
+  for (const [clave, emoji] of tabla) { if (n.includes(clave)) return emoji; }
+  return "🍽️";
+}
+
+function enTicket(codigo) {
+  const renglon = estado.ticket.find((r) => r.codigo === codigo);
+  return renglon ? renglon.cantidad : 0;
+}
+
+/* ---------- Estado general (día de trabajo) ---------- */
+
+async function cargarEstado() {
+  const r = await api("/api/estado");
+  if (!r.ok) { aviso(r.error, "error"); return; }
+  estado.info = r;
+  $("textoDia").textContent = r.semanaCerrada ? "Semana cerrada" : "Día de trabajo: " + r.dia;
+  $("chipDia").classList.toggle("cerrada", r.semanaCerrada);
+  $("bannerCerrada").classList.toggle("oculta", !r.semanaCerrada);
+  $("botonCerrarDia").disabled = r.semanaCerrada;
+  const pct = Math.round(r.reglas.porcentajeDescuento * 100);
+  $("tEtiquetaDescuento").textContent = "Descuento (" + pct + " %)";
+  $("tEtiquetaIva").textContent = "IVA (" + Math.round(r.reglas.iva * 100) + " %)";
+  dibujarTicket();
+}
+
+async function cargarCatalogo() {
+  const r = await api("/api/catalogo");
+  if (!r.ok) { aviso(r.error, "error"); return; }
+  estado.catalogo = r.productos;
+  dibujarTarjetas();
+  dibujarTablaInventario(r.productos, "Catálogo");
+}
+
+/* ---------- Caja: tarjetas de productos ---------- */
+
+function dibujarTarjetas() {
+  const filtro = $("filtro").value.trim().toLowerCase();
+  const cerrada = estado.info && estado.info.semanaCerrada;
+  const rejilla = $("rejilla");
+
+  if (estado.catalogo.length === 0) {
+    rejilla.innerHTML = `<div class="tarjeta vacio" style="grid-column:1/-1">
+      <span class="icono">🗂️</span>El catálogo está vacío.<br><br>
+      <button class="boton" onclick="cargarEjemplos()">Cargar productos de ejemplo</button></div>`;
+    return;
+  }
+  const lista = estado.catalogo.filter((p) => p.nombre.toLowerCase().includes(filtro));
+  if (lista.length === 0) { rejilla.innerHTML = `<div class="vacio" style="grid-column:1/-1">Ningún producto coincide con el filtro.</div>`; return; }
+
+  rejilla.innerHTML = lista.map((p) => {
+    const cantidad = enTicket(p.codigo);
+    const disponible = p.existencias - cantidad;
+    const deshabilitada = cerrada || disponible <= 0;
+    const insignia = p.estado === "OK" ? "" : `<span class="insignia ${p.estado}">${p.estado}</span>`;
+    const burbuja = cantidad > 0 ? `<span class="en-ticket">×${cantidad}</span>` : "";
+    return `<button class="producto" data-codigo="${p.codigo}" ${deshabilitada ? "disabled" : ""}>
+        ${burbuja}${insignia}
+        <div class="emoji">${emojiDe(p.nombre)}</div>
+        <div class="nombre">${esc(p.nombre)}</div>
+        <div class="precio numero">${dinero(p.precio)}</div>
+        <div class="stock">${p.existencias === 0 ? "Sin existencias" : disponible + " disponibles"}</div>
+      </button>`;
+  }).join("");
+}
+
+$("rejilla").addEventListener("click", (e) => {
+  const tarjeta = e.target.closest(".producto");
+  if (!tarjeta || tarjeta.disabled) return;
+  agregarAlTicket(Number(tarjeta.dataset.codigo));
+});
+$("filtro").addEventListener("input", dibujarTarjetas);
+
+/* ---------- Caja: ticket ---------- */
+
+function agregarAlTicket(codigo) {
+  const producto = estado.catalogo.find((p) => p.codigo === codigo);
+  if (enTicket(codigo) >= producto.existencias) {
+    aviso("Existencias insuficientes: solo hay " + producto.existencias + " pieza(s) de " + producto.nombre + ".", "error");
+    return;
+  }
+  const renglon = estado.ticket.find((r) => r.codigo === codigo);
+  if (renglon) renglon.cantidad++; else estado.ticket.push({ codigo, cantidad: 1 });
+  actualizarTicket();
+  const tarjeta = document.querySelector(`.producto[data-codigo="${codigo}"]`);
+  if (tarjeta) { tarjeta.classList.remove("salto"); void tarjeta.offsetWidth; tarjeta.classList.add("salto"); }
+}
+
+function cambiarCantidad(codigo, cambio) {
+  const renglon = estado.ticket.find((r) => r.codigo === codigo);
+  if (!renglon) return;
+  renglon.cantidad += cambio;
+  if (renglon.cantidad <= 0) estado.ticket = estado.ticket.filter((r) => r.codigo !== codigo);
+  actualizarTicket();
+}
+
+function quitarDelTicket(codigo) {
+  estado.ticket = estado.ticket.filter((r) => r.codigo !== codigo);
+  actualizarTicket();
+}
+
+$("botonVaciar").addEventListener("click", () => { estado.ticket = []; actualizarTicket(); });
+
+// Cada cambio del ticket se manda a Java, que regresa el desglose calculado.
+// Si el cajero toca muy rápido, las respuestas pueden llegar en desorden:
+// por eso cada petición lleva un número y solo se usa la más reciente.
+let copiaTicket = [];
+let ultimaPeticion = 0;
+async function actualizarTicket() {
+  dibujarTarjetas();
+  const numero = ++ultimaPeticion;
+  if (estado.ticket.length === 0) { estado.desglose = null; copiaTicket = []; dibujarTicket(); return; }
+  const r = await api("/api/ticket", { items: ticketComoTexto() });
+  if (numero !== ultimaPeticion) return;     // ya hay una petición más nueva
+  if (!r.ok) {
+    aviso(r.error, "error");
+    estado.ticket = copiaTicket.map((x) => ({ ...x }));   // regresa al último ticket válido
+    dibujarTarjetas();
+  } else {
+    estado.desglose = r;
+    copiaTicket = estado.ticket.map((x) => ({ ...x }));
+  }
+  dibujarTicket();
+}
+
+function dibujarTicket() {
+  const d = estado.desglose;
+  const cerrada = estado.info && estado.info.semanaCerrada;
+  const umbral = estado.info ? estado.info.reglas.umbralDescuento : 500;
+  const pct = estado.info ? Math.round(estado.info.reglas.porcentajeDescuento * 100) : 10;
+
+  if (!d || estado.ticket.length === 0) {
+    $("lineas").innerHTML = `<div class="vacio"><span class="icono">🧾</span>Toca un producto para agregarlo.</div>`;
+    ["tSubtotal", "tDescuento", "tIva", "tTotal"].forEach((id) => $(id).textContent = dinero(0));
+    $("textoProgreso").textContent = "Te faltan " + dinero(umbral) + " para el " + pct + " % de descuento";
+    $("rellenoProgreso").style.width = "0%";
+    $("progreso").classList.remove("logrado");
+    $("botonCobrar").disabled = true;
+    return;
+  }
+
+  $("lineas").innerHTML = d.renglones.map((r) => `
+    <div class="linea">
+      <div class="detalle"><b>${esc(r.nombre)}</b><small class="numero">${dinero(r.precio)} c/u</small></div>
+      <div class="control">
+        <button onclick="cambiarCantidad(${r.codigo}, -1)" title="Quitar uno">−</button>
+        <span class="numero">${r.cantidad}</span>
+        <button onclick="cambiarCantidad(${r.codigo}, 1)" title="Agregar uno" ${r.cantidad >= r.existencias ? "disabled" : ""}>+</button>
+      </div>
+      <div class="importe numero">${dinero(r.importe)} <button class="quitar" onclick="quitarDelTicket(${r.codigo})" title="Quitar del ticket">✕</button></div>
+    </div>`).join("");
+
+  $("tSubtotal").textContent = dinero(d.subtotal);
+  $("tDescuento").textContent = d.descuento > 0 ? "−" + dinero(d.descuento) : dinero(0);
+  $("tIva").textContent = dinero(d.iva);
+  $("tTotal").textContent = dinero(d.total);
+
+  const avance = Math.min(d.subtotal / umbral, 1) * 100;
+  $("rellenoProgreso").style.width = avance + "%";
+  const logrado = d.faltaParaDescuento === 0;
+  $("progreso").classList.toggle("logrado", logrado);
+  $("textoProgreso").textContent = logrado
+    ? "¡Descuento del " + pct + " % aplicado!"
+    : "Te faltan " + dinero(d.faltaParaDescuento) + " para el " + pct + " % de descuento";
+  $("botonCobrar").disabled = cerrada;
+}
+
+/* ---------- Caja: cobro y ticket final ---------- */
+
+$("botonCobrar").addEventListener("click", () => {
+  const d = estado.desglose;
+  if (!d) return;
+  $("cobroTotal").textContent = dinero(d.total);
+  $("cobroError").textContent = "";
+  $("pago").value = "";
+  // Botones rápidos: pago exacto y billetes redondos que alcanzan
+  const opciones = [d.total, Math.ceil(d.total / 50) * 50, Math.ceil(d.total / 100) * 100,
+                    Math.ceil(d.total / 500) * 500, Math.ceil(d.total / 1000) * 1000];
+  const unicas = [...new Set(opciones.map((n) => n.toFixed(2)))];
+  $("rapidos").innerHTML = unicas.map((n, i) =>
+    `<button type="button" data-monto="${n}">${i === 0 ? "Exacto" : dinero(Number(n))}</button>`).join("");
+  $("dlgCobro").showModal();
+  $("pago").focus();
+});
+
+$("rapidos").addEventListener("click", (e) => {
+  const boton = e.target.closest("button");
+  if (boton) { $("pago").value = boton.dataset.monto; $("pago").focus(); }
+});
+$("pago").addEventListener("keydown", (e) => { if (e.key === "Enter") confirmarCobro(); });
+$("botonConfirmarCobro").addEventListener("click", confirmarCobro);
+
+async function confirmarCobro() {
+  const r = await api("/api/cobrar", { items: ticketComoTexto(), pago: $("pago").value });
+  if (!r.ok) { $("cobroError").textContent = r.error; aviso(r.error, "error"); return; }
+  $("dlgCobro").close();
+  mostrarRecibo(r);
+  estado.ticket = [];
+  copiaTicket = [];
+  estado.desglose = null;
+  aviso(r.mensaje, "exito");
+  await cargarEstado();
+  await cargarCatalogo();
+  dibujarTicket();
+}
+
+function mostrarRecibo(r) {
+  const renglones = r.renglones.map((x) => `
+    <div class="fila"><span>${x.cantidad} × ${esc(x.nombre)}</span><span>${dinero(x.importe)}</span></div>`).join("");
+  const pctDescuento = Math.round(estado.info.reglas.porcentajeDescuento * 100);
+  const pctIva = Math.round(estado.info.reglas.iva * 100);
+  const descuento = r.descuento > 0
+    ? `<div class="fila"><span>Descuento (${pctDescuento} %)</span><span>−${dinero(r.descuento)}</span></div>` : "";
+  $("recibo").innerHTML = `
+    <h3>☕ SIGIP · Cafetería</h3>
+    <div class="centro">Folio ${r.folio} · ${esc(r.dia)}</div>
+    <hr>${renglones}<hr>
+    <div class="fila"><span>Subtotal</span><span>${dinero(r.subtotal)}</span></div>
+    ${descuento}
+    <div class="fila"><span>IVA (${pctIva} %)</span><span>${dinero(r.iva)}</span></div>
+    <hr>
+    <div class="fila grande"><span>TOTAL</span><span>${dinero(r.total)}</span></div>
+    <div class="fila"><span>Pago recibido</span><span>${dinero(r.pago)}</span></div>
+    <div class="cambio">Cambio: ${dinero(r.cambio)}</div>
+    <div class="centro" style="margin-top:12px">¡Gracias por su compra!</div>`;
+  $("dlgRecibo").showModal();
+}
+
+/* ---------- Corte y cierre del día ---------- */
+
+let confirmandoCierre = false;
+async function abrirCorte() {
+  const r = await api("/api/corte");
+  if (!r.ok) { aviso(r.error, "error"); return; }
+  const c = r.corte;
+  confirmandoCierre = false;
+  $("botonCerrarDia").textContent = "Cerrar el día";
+  $("corteTitulo").textContent = "Corte del día · " + c.dia;
+  const vendidos = c.vendidos.length === 0
+    ? `<div class="vacio">Aún no hay ventas en este día.</div>`
+    : `<table><tr><th>Producto</th><th class="num">Piezas</th><th class="num">Importe</th></tr>${
+        c.vendidos.map((v) => `<tr><td>${esc(v.nombre)}</td><td class="num">${v.piezas}</td><td class="num">${dinero(v.importe)}</td></tr>`).join("")}</table>`;
+  $("corteCuerpo").innerHTML = `
+    <div class="totales numero">
+      <div><span>Ventas (tickets)</span><b>${c.tickets}</b></div>
+      <div><span>Subtotal</span><span>${dinero(c.subtotal)}</span></div>
+      <div class="descuento"><span>Descuentos otorgados</span><span>${dinero(c.descuento)}</span></div>
+      <div><span>IVA cobrado</span><span>${dinero(c.iva)}</span></div>
+      <div class="total"><span>Total cobrado</span><span>${dinero(c.total)}</span></div>
+    </div>${vendidos}
+    <div class="mensaje-error" id="corteAviso"></div>`;
+  $("dlgCorte").showModal();
+}
+
+$("botonCorte").addEventListener("click", abrirCorte);
+$("botonCorte2").addEventListener("click", abrirCorte);
+$("botonCerrarDia").addEventListener("click", async () => {
+  // Primer clic: pide confirmación. Segundo clic: cierra.
+  if (!confirmandoCierre) {
+    confirmandoCierre = true;
+    $("botonCerrarDia").textContent = "Sí, cerrar el día";
+    $("corteAviso").textContent = "Ya no se podrán registrar ventas en este día. Presiona otra vez para confirmar.";
+    return;
+  }
+  const r = await api("/api/cerrarDia", { confirmar: "si" });
+  $("dlgCorte").close();
+  if (!r.ok) { aviso(r.error, "error"); return; }
+  aviso(r.mensaje, "exito");
+  await cargarEstado();
+  dibujarTarjetas();
+  if (!$("vista-reportes").classList.contains("oculta")) cargarReportes();
+});
+
+/* ---------- Inventario ---------- */
+
+async function cargarEjemplos() {
+  const r = await api("/api/ejemplos", { cargar: "si" });
+  if (!r.ok) { aviso(r.error, "error"); return; }
+  aviso(r.mensaje, "exito");
+  await cargarCatalogo();
+}
+
+function dibujarTablaInventario(productos, titulo) {
+  $("tituloInventario").textContent = titulo;
+  if (estado.catalogo.length === 0) {
+    $("tablaInventario").innerHTML = `<div class="vacio"><span class="icono">🗂️</span>El catálogo está vacío.<br><br>
+      <button class="boton" onclick="cargarEjemplos()">Cargar productos de ejemplo</button></div>`;
+    return;
+  }
+  if (productos.length === 0) { $("tablaInventario").innerHTML = `<div class="vacio">No se encontraron productos.</div>`; return; }
+  $("tablaInventario").innerHTML = `<table>
+    <tr><th>Código</th><th>Producto</th><th class="num">Precio</th><th class="num">Existencias</th><th>Estado</th><th></th></tr>
+    ${productos.map((p) => `<tr>
+      <td>${p.codigo}</td><td><b>${esc(p.nombre)}</b></td>
+      <td class="num">${dinero(p.precio)}</td><td class="num">${p.existencias}</td>
+      <td><span class="insignia ${p.estado}">${p.estado}</span></td>
+      <td><div class="acciones-fila">
+        <button class="boton" onclick="abrirEdicion(${p.codigo}, 'entrada')">+ Entrada</button>
+        <button class="boton secundario" onclick="abrirEdicion(${p.codigo}, 'modificar')">Editar</button>
+      </div></td></tr>`).join("")}
+  </table>`;
+}
+
+$("formRegistro").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const r = await api("/api/productos", {
+    nombre: $("rNombre").value, precio: $("rPrecio").value, existencia: $("rExistencia").value
+  });
+  if (!r.ok) { $("rError").textContent = r.error; aviso(r.error, "error"); return; }
+  $("rError").textContent = "";
+  $("formRegistro").reset();
+  aviso(r.mensaje, "exito");
+  await cargarEstado();
+  await cargarCatalogo();
+});
+
+$("formBuscar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const r = await api("/api/buscar?criterio=" + encodeURIComponent($("criterio").value));
+  if (!r.ok) { aviso(r.error, "error"); return; }
+  dibujarTablaInventario(r.productos, "Resultados: " + r.encontrados);
+});
+$("botonVerTodo").addEventListener("click", () => { $("criterio").value = ""; dibujarTablaInventario(estado.catalogo, "Catálogo"); });
+
+// La misma ventana sirve para "entrada de mercancía" y para "editar"
+function abrirEdicion(codigo, modo) {
+  const p = estado.catalogo.find((x) => x.codigo === codigo);
+  estado.edicion = { codigo, modo };
+  $("editarError").textContent = "";
+  $("campoQue").classList.toggle("oculta", modo === "entrada");
+  if (modo === "entrada") {
+    $("editarTitulo").textContent = "Entrada de mercancía · " + p.nombre;
+    $("editarEtiqueta").textContent = "Piezas recibidas (hay " + p.existencias + ")";
+    $("editarValor").value = "";
+  } else {
+    $("editarTitulo").textContent = "Modificar · " + p.nombre;
+    $("editarCampo").value = "nombre";
+    rellenarValorEdicion();
+  }
+  $("dlgEditar").showModal();
+  $("editarValor").focus();
+}
+
+function rellenarValorEdicion() {
+  const p = estado.catalogo.find((x) => x.codigo === estado.edicion.codigo);
+  const campo = $("editarCampo").value;
+  $("editarEtiqueta").textContent = "Nuevo valor";
+  $("editarValor").value = campo === "nombre" ? p.nombre : campo === "precio" ? p.precio.toFixed(2) : p.existencias;
+}
+$("editarCampo").addEventListener("change", rellenarValorEdicion);
+$("editarValor").addEventListener("keydown", (e) => { if (e.key === "Enter") guardarEdicion(); });
+$("botonGuardarEdicion").addEventListener("click", guardarEdicion);
+
+async function guardarEdicion() {
+  const { codigo, modo } = estado.edicion;
+  const r = modo === "entrada"
+    ? await api("/api/entrada", { codigo, cantidad: $("editarValor").value })
+    : await api("/api/modificar", { codigo, campo: $("editarCampo").value, valor: $("editarValor").value });
+  if (!r.ok) { $("editarError").textContent = r.error; aviso(r.error, "error"); return; }
+  $("dlgEditar").close();
+  aviso(r.mensaje, "exito");
+  await cargarCatalogo();
+  if (estado.ticket.length > 0) actualizarTicket();
+}
+
+/* ---------- Reportes ---------- */
+
+async function cargarReportes() {
+  const [dias, productos, inventario] = await Promise.all([
+    api("/api/reportes/dias"), api("/api/reportes/productos"), api("/api/reportes/inventario")
+  ]);
+  if (!dias.ok || !productos.ok || !inventario.ok) { aviso("No se pudieron cargar los reportes.", "error"); return; }
+  dibujarKpis(dias, productos);
+  $("graficaDias").innerHTML = graficaDias(dias);
+  $("graficaProductos").innerHTML = graficaProductos(productos);
+  dibujarTablaDias(dias);
+  dibujarTablaProductos(productos);
+  dibujarReporteInventario(inventario);
+}
+$("botonActualizar").addEventListener("click", cargarReportes);
+
+function dibujarKpis(dias, productos) {
+  const top = productos.masVendido > 0 ? productos.productos[productos.masVendido - 1] : null;
+  const mejor = dias.mejorDia >= 0 ? dias.dias[dias.mejorDia] : null;
+  const kpi = (etiqueta, valor, nota) =>
+    `<div class="tarjeta kpi"><div class="etiqueta">${etiqueta}</div><div class="valor numero">${valor}</div><div class="nota">${nota}</div></div>`;
+  $("kpis").innerHTML =
+    kpi("Total cobrado en la semana", dinero(dias.totalSemana), "Con descuentos e IVA") +
+    kpi("Ventas (tickets)", dias.ticketsSemana, "Promedio por ticket: " + dinero(dias.ticketPromedio)) +
+    kpi("Producto más vendido", top ? esc(top.nombre) : "—", top ? top.total + " piezas" : "Aún no hay ventas") +
+    kpi("Día con más ventas", mejor ? mejor.nombre : "—", mejor ? dinero(mejor.total) : "Aún no hay ventas");
+}
+
+// Gráfica de barras verticales hecha a mano en SVG
+function graficaDias(r) {
+  const ancho = 620, alto = 300, izq = 20, abajo = 40, arriba = 34;
+  const maximo = Math.max(...r.dias.map((d) => d.total), 1);
+  const espacio = (ancho - izq * 2) / r.dias.length;
+  const barra = espacio * 0.56;
+  let svg = `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Total cobrado por día">`;
+  svg += `<line x1="${izq}" y1="${alto - abajo}" x2="${ancho - izq}" y2="${alto - abajo}" style="stroke:var(--borde);stroke-width:2"/>`;
+  r.dias.forEach((d, i) => {
+    const h = (d.total / maximo) * (alto - abajo - arriba);
+    const x = izq + espacio * i + (espacio - barra) / 2;
+    const y = alto - abajo - h;
+    const color = i === r.mejorDia ? "var(--acento)" : "var(--primario)";
+    svg += `<rect x="${x}" y="${y}" width="${barra}" height="${Math.max(h, 2)}" rx="10" style="fill:${color}">
+              <animate attributeName="height" from="0" to="${Math.max(h, 2)}" dur=".7s" fill="freeze"/>
+              <animate attributeName="y" from="${alto - abajo}" to="${y}" dur=".7s" fill="freeze"/></rect>`;
+    svg += `<text x="${x + barra / 2}" y="${y - 10}" text-anchor="middle" style="fill:var(--texto);font-size:14px;font-weight:700">${d.total > 0 ? dinero(d.total) : ""}</text>`;
+    svg += `<text x="${x + barra / 2}" y="${alto - 14}" text-anchor="middle" style="fill:${d.enCurso ? "var(--primario)" : "var(--texto-suave)"};font-size:15px;font-weight:${d.enCurso ? 800 : 600}">${d.nombre.slice(0, 3)}${d.enCurso ? " •" : ""}</text>`;
+  });
+  return svg + "</svg>";
+}
+
+// Gráfica de barras horizontales: piezas por producto, de mayor a menor
+function graficaProductos(r) {
+  const lista = r.productos.filter((p) => p.total > 0).sort((a, b) => b.total - a.total);
+  if (lista.length === 0) return `<div class="vacio"><span class="icono">📊</span>Aún no hay ventas en la semana.</div>`;
+  const filas = lista.slice(0, 8);
+  const ancho = 620, fila = 34, izq = 170, der = 60;
+  const alto = filas.length * fila + 10;
+  const maximo = filas[0].total;
+  let svg = `<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Piezas vendidas por producto">`;
+  filas.forEach((p, i) => {
+    const y = i * fila + 6;
+    const w = (p.total / maximo) * (ancho - izq - der);
+    const color = p.codigo === r.masVendido ? "var(--acento)" : "var(--primario)";
+    svg += `<text x="${izq - 10}" y="${y + 18}" text-anchor="end" style="fill:var(--texto);font-size:14px">${esc(p.nombre)}</text>`;
+    svg += `<rect x="${izq}" y="${y}" width="${w}" height="24" rx="8" style="fill:${color}">
+              <animate attributeName="width" from="0" to="${w}" dur=".7s" fill="freeze"/></rect>`;
+    svg += `<text x="${izq + w + 8}" y="${y + 18}" style="fill:var(--texto);font-size:14px;font-weight:700">${p.total}${p.codigo === r.masVendido ? " ★" : ""}</text>`;
+  });
+  return svg + "</svg>";
+}
+
+function dibujarTablaDias(r) {
+  const filas = r.dias.map((d, i) => `<tr class="${i === r.mejorDia ? "destacada" : ""}">
+      <td>${d.nombre}${d.enCurso ? " (en curso)" : ""}</td><td class="num">${d.tickets}</td>
+      <td class="num">${dinero(d.subtotal)}</td><td class="num">${dinero(d.descuento)}</td>
+      <td class="num">${dinero(d.iva)}</td><td class="num">${dinero(d.total)}</td></tr>`).join("");
+  $("tablaDias").innerHTML = `<table>
+    <tr><th>Día</th><th class="num">Tickets</th><th class="num">Subtotal</th><th class="num">Descuento</th><th class="num">IVA</th><th class="num">Total</th></tr>
+    ${filas}
+    <tr class="total-fila"><td>SEMANA</td><td class="num">${r.ticketsSemana}</td><td class="num">${dinero(r.subtotalSemana)}</td>
+      <td class="num">${dinero(r.descuentoSemana)}</td><td class="num">${dinero(r.ivaSemana)}</td><td class="num">${dinero(r.totalSemana)}</td></tr>
+  </table>
+  <div class="resumen-linea">
+    <span>Promedio por día: <b>${dinero(r.promedioDiario)}</b> (${r.diasTranscurridos} día(s) transcurrido(s))</span>
+    <span>Promedio por ticket: <b>${dinero(r.ticketPromedio)}</b></span>
+  </div>`;
+}
+
+function dibujarTablaProductos(r) {
+  const cabeza = r.dias.map((d) => `<th class="num">${d.slice(0, 3)}</th>`).join("");
+  const filas = r.productos.map((p) => `<tr class="${p.codigo === r.masVendido ? "destacada" : ""}">
+      <td>${esc(p.nombre)}</td>${p.piezas.map((n) => `<td class="num">${n}</td>`).join("")}
+      <td class="num"><b>${p.total}</b></td><td class="num">${dinero(p.importe)}</td></tr>`).join("");
+  $("tablaProductos").innerHTML = `<table>
+    <tr><th>Producto</th>${cabeza}<th class="num">Total</th><th class="num">Importe</th></tr>
+    ${filas}
+    <tr class="total-fila"><td>TOTAL</td>${r.piezasPorDia.map((n) => `<td class="num">${n}</td>`).join("")}
+      <td class="num">${r.piezasSemana}</td><td class="num">${dinero(r.importeSemana)}</td></tr>
+  </table>
+  <div class="resumen-linea"><span>Importe = precio × piezas, antes de descuentos e IVA.</span></div>`;
+}
+
+function dibujarReporteInventario(r) {
+  $("tablaReporteInventario").innerHTML = `<table>
+    <tr><th>Código</th><th>Producto</th><th class="num">Precio</th><th class="num">Exist.</th><th class="num">Valor</th><th>Estado</th></tr>
+    ${r.productos.map((p) => `<tr><td>${p.codigo}</td><td>${esc(p.nombre)}</td><td class="num">${dinero(p.precio)}</td>
+      <td class="num">${p.existencias}</td><td class="num">${dinero(p.valor)}</td>
+      <td><span class="insignia ${p.estado}">${p.estado}</span></td></tr>`).join("")}
+  </table>
+  <div class="resumen-linea">
+    <span>Productos: <b>${r.totalProductos}</b></span><span>Piezas en existencia: <b>${r.totalPiezas}</b></span>
+    <span>Valor del inventario (sin IVA): <b>${dinero(r.valorTotal)}</b></span>
+    <span>Agotados: <b>${r.agotados}</b></span><span>Existencia baja: <b>${r.bajos}</b></span>
+  </div>`;
+}
+
+/* ---------- Navegación, ventanas y modo oscuro ---------- */
+
+document.querySelectorAll("nav button").forEach((boton) => {
+  boton.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("activa", b === boton));
+    ["caja", "inventario", "reportes"].forEach((v) => $("vista-" + v).classList.toggle("oculta", v !== boton.dataset.vista));
+    if (boton.dataset.vista === "reportes") cargarReportes();
+    if (boton.dataset.vista === "inventario") cargarCatalogo();
+  });
+});
+
+document.querySelectorAll("[data-cerrar]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
+
+function ponerTema(tema) {
+  document.documentElement.dataset.tema = tema;
+  $("botonTema").textContent = tema === "oscuro" ? "☀️" : "🌙";
+  try { localStorage.setItem("sigip-tema", tema); } catch (e) { /* sin almacenamiento: no pasa nada */ }
+}
+$("botonTema").addEventListener("click", () => ponerTema(document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro"));
+
+(function iniciar() {
+  let tema = null;
+  try { tema = localStorage.getItem("sigip-tema"); } catch (e) { /* ignorar */ }
+  if (!tema) tema = window.matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+  ponerTema(tema);
+  cargarEstado().then(cargarCatalogo);
+})();
+</script>
+</body>
+</html>
