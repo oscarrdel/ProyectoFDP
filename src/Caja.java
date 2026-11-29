@@ -19,13 +19,10 @@ public class Caja {
         int opcion;
         do {
             Consola.titulo("CAJA - PUNTO DE VENTA");
-            System.out.println("  Día de trabajo: " + Datos.textoDiaActual());
-            System.out.println();
-            System.out.println("  1. Nueva venta");
-            System.out.println("  2. Ver corte del día");
-            System.out.println("  3. Cerrar el día y pasar al siguiente");
-            System.out.println("  0. Regresar al menú principal");
-            opcion = Consola.leerEntero("\nElige una opción: ", 0, 3);
+            Consola.escribir("  Día de trabajo: " + Datos.textoDiaActual());
+            Consola.escribir("");
+            String[] opciones = {"Nueva venta", "Ver corte del día", "Cerrar el día", "Regresar"};
+            opcion = Consola.elegirOpcion(opciones);
 
             switch (opcion) {
                 case 1:
@@ -71,12 +68,9 @@ public class Caja {
         do {
             Consola.titulo("NUEVA VENTA - " + Datos.DIAS[Datos.diaActual]);
             mostrarTicket(productos, cantidades);
-            System.out.println();
-            System.out.println("  1. Agregar producto");
-            System.out.println("  2. Quitar producto");
-            System.out.println("  3. Cobrar");
-            System.out.println("  0. Cancelar venta");
-            int opcion = Consola.leerEntero("\nElige una opción: ", 0, 3);
+            Consola.escribir("");
+            String[] opciones = {"Agregar producto", "Quitar producto", "Cobrar", "Cancelar venta"};
+            int opcion = Consola.elegirOpcion(opciones);
 
             switch (opcion) {
                 case 1:
@@ -103,7 +97,7 @@ public class Caja {
      * @param cantidades piezas de cada producto del ticket
      */
     private static void agregarAlTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
-        System.out.println();
+        Consola.escribir("");
         mostrarDisponibles(productos, cantidades);
         int indice = Inventario.seleccionarProducto();
         if (indice < 0) {
@@ -202,9 +196,9 @@ public class Caja {
 
         Consola.titulo("COBRO");
         mostrarTotales(subtotal, descuento, iva, total);
-        System.out.println();
+        Consola.escribir("");
         if (!Consola.leerSiNo("¿Confirmar el cobro? (s/n): ")) {
-            System.out.println("  Cobro no realizado. Puedes seguir editando el ticket.");
+            Consola.escribir("  Cobro no realizado. Puedes seguir editando el ticket.");
             Consola.pausa();
             return false;
         }
@@ -332,7 +326,7 @@ public class Caja {
         }
         int dia = Datos.diaActual;
         imprimirCorte(dia);
-        System.out.println();
+        Consola.escribir("");
         if (Consola.leerSiNo("¿Cerrar el " + Datos.DIAS[dia] + "? Ya no se podrán registrar ventas en ese día (s/n): ")) {
             if (dia < Datos.NUM_DIAS - 1) {
                 Datos.diaActual++;
@@ -353,24 +347,24 @@ public class Caja {
      */
     private static void imprimirCorte(int dia) {
         Consola.titulo("CORTE DEL DÍA - " + Datos.DIAS[dia]);
-        System.out.printf("  %-28s %15d%n", "Ventas (tickets):", Datos.ticketsDia[dia]);
-        System.out.printf("  %-28s %15s%n", "Subtotal:", Consola.dinero(Datos.subtotalDia[dia]));
-        System.out.printf("  %-28s %15s%n", "Descuentos otorgados:", Consola.dinero(Datos.descuentoDia[dia]));
-        System.out.printf("  %-28s %15s%n", "IVA cobrado:", Consola.dinero(Datos.ivaDia[dia]));
-        System.out.printf("  %-28s %15s%n", "TOTAL COBRADO:", Consola.dinero(Datos.totalDia[dia]));
+        Consola.escribir(String.format("  %-28s %15d", "Ventas (tickets):", Datos.ticketsDia[dia]));
+        Consola.escribir(String.format("  %-28s %15s", "Subtotal:", Consola.dinero(Datos.subtotalDia[dia])));
+        Consola.escribir(String.format("  %-28s %15s", "Descuentos otorgados:", Consola.dinero(Datos.descuentoDia[dia])));
+        Consola.escribir(String.format("  %-28s %15s", "IVA cobrado:", Consola.dinero(Datos.ivaDia[dia])));
+        Consola.escribir(String.format("  %-28s %15s", "TOTAL COBRADO:", Consola.dinero(Datos.totalDia[dia])));
 
-        System.out.println("\n  Productos vendidos en el día:");
+        Consola.escribir("\n  Productos vendidos en el día:");
         boolean huboVentas = false;
         for (int i = 0; i < Datos.totalProductos(); i++) {
             int piezas = Datos.unidadesVendidas.get(i)[dia];
             if (piezas > 0) {
-                System.out.printf("    %-20s %6d pzas %15s%n", Datos.nombres.get(i), piezas,
-                        Consola.dinero(Datos.importesVendidos.get(i)[dia]));
+                Consola.escribir(String.format("    %-20s %6d pzas %15s", Datos.nombres.get(i), piezas,
+                        Consola.dinero(Datos.importesVendidos.get(i)[dia])));
                 huboVentas = true;
             }
         }
         if (!huboVentas) {
-            System.out.println("    (Aún no hay ventas en este día)");
+            Consola.escribir("    (Aún no hay ventas en este día)");
         }
     }
 
@@ -396,7 +390,7 @@ public class Caja {
      * descontando las que ya están en el ticket.
      */
     private static void mostrarDisponibles(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
-        System.out.printf("  %-6s %-20s %12s %12s%n", "Código", "Producto", "Precio", "Disponibles");
+        Consola.escribir(String.format("  %-6s %-20s %12s %12s", "Código", "Producto", "Precio", "Disponibles"));
         Consola.linea();
         for (int i = 0; i < Datos.totalProductos(); i++) {
             int disponible = Datos.existencias.get(i) - cantidadEnTicket(i, productos, cantidades);
@@ -404,52 +398,52 @@ public class Caja {
             if (disponible == 0) {
                 textoDisponible = "AGOTADO";
             }
-            System.out.printf("  %-6d %-20s %12s %12s%n", i + 1, Datos.nombres.get(i),
-                    Consola.dinero(Datos.precios.get(i)), textoDisponible);
+            Consola.escribir(String.format("  %-6d %-20s %12s %12s", i + 1, Datos.nombres.get(i),
+                    Consola.dinero(Datos.precios.get(i)), textoDisponible));
         }
     }
 
     /** Muestra los renglones del ticket en curso y su subtotal. */
     private static void mostrarTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
         if (productos.isEmpty()) {
-            System.out.println("  (El ticket está vacío)");
+            Consola.escribir("  (El ticket está vacío)");
             return;
         }
         imprimirRenglonesTicket(productos, cantidades);
         double subtotal = calcularSubtotal(productos, cantidades);
-        System.out.printf("  %59s %15s%n", "Subtotal:", Consola.dinero(subtotal));
+        Consola.escribir(String.format("  %59s %15s", "Subtotal:", Consola.dinero(subtotal)));
         if (subtotal < Datos.UMBRAL_DESCUENTO) {
-            System.out.println("  Faltan " + Consola.dinero(redondear(Datos.UMBRAL_DESCUENTO - subtotal))
+            Consola.escribir("  Faltan " + Consola.dinero(redondear(Datos.UMBRAL_DESCUENTO - subtotal))
                     + " para el 10% de descuento.");
         } else {
-            System.out.println("  Esta compra ya tiene 10% de descuento.");
+            Consola.escribir("  Esta compra ya tiene 10% de descuento.");
         }
     }
 
     /** Imprime la tabla con los productos del ticket. */
     private static void imprimirRenglonesTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
-        System.out.printf("  %-3s %-20s %8s %12s %12s %15s%n", "#", "Producto", "Cód.", "Cantidad", "P. unit.", "Importe");
+        Consola.escribir(String.format("  %-3s %-20s %8s %12s %12s %15s", "#", "Producto", "Cód.", "Cantidad", "P. unit.", "Importe"));
         Consola.linea();
         for (int r = 0; r < productos.size(); r++) {
             int i = productos.get(r);
             int cantidad = cantidades.get(r);
-            System.out.printf("  %-3d %-20s %8d %12d %12s %15s%n", r + 1, Datos.nombres.get(i), i + 1, cantidad,
-                    Consola.dinero(Datos.precios.get(i)), Consola.dinero(calcularImporte(i, cantidad)));
+            Consola.escribir(String.format("  %-3d %-20s %8d %12d %12s %15s", r + 1, Datos.nombres.get(i), i + 1, cantidad,
+                    Consola.dinero(Datos.precios.get(i)), Consola.dinero(calcularImporte(i, cantidad))));
         }
         Consola.linea();
     }
 
     /** Imprime el desglose de subtotal, descuento, IVA y total. */
     private static void mostrarTotales(double subtotal, double descuento, double iva, double total) {
-        System.out.printf("  %-28s %15s%n", "Subtotal:", Consola.dinero(subtotal));
+        Consola.escribir(String.format("  %-28s %15s", "Subtotal:", Consola.dinero(subtotal)));
         if (descuento > 0) {
-            System.out.printf("  %-28s %15s%n", "Descuento (10%):", "-" + Consola.dinero(descuento));
+            Consola.escribir(String.format("  %-28s %15s", "Descuento (10%):", "-" + Consola.dinero(descuento)));
         } else {
-            System.out.printf("  %-28s %15s   (aplica desde %s)%n", "Descuento:", Consola.dinero(0),
-                    Consola.dinero(Datos.UMBRAL_DESCUENTO));
+            Consola.escribir(String.format("  %-28s %15s   (aplica desde %s)", "Descuento:", Consola.dinero(0),
+                    Consola.dinero(Datos.UMBRAL_DESCUENTO)));
         }
-        System.out.printf("  %-28s %15s%n", "IVA (16%):", Consola.dinero(iva));
-        System.out.printf("  %-28s %15s%n", "TOTAL A PAGAR:", Consola.dinero(total));
+        Consola.escribir(String.format("  %-28s %15s", "IVA (16%):", Consola.dinero(iva)));
+        Consola.escribir(String.format("  %-28s %15s", "TOTAL A PAGAR:", Consola.dinero(total)));
     }
 
     /** Imprime el ticket final de una venta ya cobrada. */
@@ -463,9 +457,9 @@ public class Caja {
         Consola.titulo("TICKET DE VENTA   Folio: " + folio + "   Día: " + Datos.DIAS[Datos.diaActual]);
         imprimirRenglonesTicket(productos, cantidades);
         mostrarTotales(subtotal, descuento, iva, total);
-        System.out.printf("  %-28s %15s%n", "Pago recibido:", Consola.dinero(pago));
-        System.out.printf("  %-28s %15s%n", "Cambio:", Consola.dinero(cambio));
-        System.out.println();
+        Consola.escribir(String.format("  %-28s %15s", "Pago recibido:", Consola.dinero(pago)));
+        Consola.escribir(String.format("  %-28s %15s", "Cambio:", Consola.dinero(cambio)));
+        Consola.escribir("");
         Consola.mostrarExito("Venta registrada. ¡Gracias por su compra!");
     }
 }

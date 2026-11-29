@@ -22,6 +22,12 @@ javac -d out src/*.java
 java -cp out Main
 ```
 
+Al iniciar, una ventana pregunta si se quiere usar el sistema con **ventanas** (cuadros de diálogo con botones, hechos con `JOptionPane`) o con la **consola**. Para entrar directo en modo consola, sin la pregunta:
+
+```powershell
+java -cp out Main consola
+```
+
 También se puede abrir la carpeta `src` en cualquier IDE (NetBeans, IntelliJ, VS Code) y ejecutar `Main.java`.
 
 ## Estructura del código
@@ -32,7 +38,7 @@ También se puede abrir la carpeta `src` en cualquier IDE (NetBeans, IntelliJ, V
 | `src/Inventario.java` | Registrar, consultar, buscar y modificar productos; entradas de mercancía |
 | `src/Caja.java` | Ventas (ticket, cobro, cambio), cálculo de descuento e IVA, corte y cierre del día |
 | `src/Reportes.java` | Reporte de inventario y reportes de ventas por producto y por día |
-| `src/Consola.java` | Lectura y validación de todo lo que escribe el usuario; formato de pantalla |
+| `src/Consola.java` | Único módulo que muestra y lee datos, en modo consola o ventanas; validación de lo que escribe el usuario |
 | `src/Datos.java` | Datos en memoria (listas paralelas y arreglos) y reglas del negocio |
 
 ## Reglas del negocio

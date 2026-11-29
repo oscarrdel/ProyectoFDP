@@ -9,13 +9,9 @@ public class Inventario {
         int opcion;
         do {
             Consola.titulo("INVENTARIO");
-            System.out.println("  1. Registrar producto nuevo");
-            System.out.println("  2. Ver catálogo completo");
-            System.out.println("  3. Buscar producto");
-            System.out.println("  4. Registrar entrada de mercancía");
-            System.out.println("  5. Modificar producto (nombre, precio o existencias)");
-            System.out.println("  0. Regresar al menú principal");
-            opcion = Consola.leerEntero("\nElige una opción: ", 0, 5);
+            String[] opciones = {"Registrar producto", "Ver catálogo", "Buscar producto",
+                "Entrada de mercancía", "Modificar producto", "Regresar"};
+            opcion = Consola.elegirOpcion(opciones);
 
             switch (opcion) {
                 case 1:
@@ -69,7 +65,7 @@ public class Inventario {
      */
     public static void mostrarCatalogo() {
         if (Datos.totalProductos() == 0) {
-            System.out.println("  El catálogo está vacío. Registra productos en el menú de inventario.");
+            Consola.escribir("  El catálogo está vacío. Registra productos en el menú de inventario.");
             return;
         }
         imprimirEncabezado();
@@ -113,7 +109,7 @@ public class Inventario {
             if (encontrados == 0) {
                 Consola.mostrarError("Ningún producto contiene \"" + criterio + "\" en su nombre.");
             } else {
-                System.out.println("\n  Productos encontrados: " + encontrados);
+                Consola.escribir("\n  Productos encontrados: " + encontrados);
             }
         }
         Consola.pausa();
@@ -163,12 +159,9 @@ public class Inventario {
             Consola.titulo("MODIFICAR PRODUCTO " + (indice + 1));
             imprimirEncabezado();
             imprimirRenglon(indice);
-            System.out.println();
-            System.out.println("  1. Cambiar nombre");
-            System.out.println("  2. Cambiar precio");
-            System.out.println("  3. Corregir existencias (conteo físico)");
-            System.out.println("  0. Terminar");
-            opcion = Consola.leerEntero("\nElige una opción: ", 0, 3);
+            Consola.escribir("");
+            String[] opciones = {"Cambiar nombre", "Cambiar precio", "Corregir existencias", "Terminar"};
+            opcion = Consola.elegirOpcion(opciones);
 
             switch (opcion) {
                 case 1:
@@ -237,7 +230,7 @@ public class Inventario {
 
     /** Imprime los títulos de las columnas de la tabla de productos. */
     private static void imprimirEncabezado() {
-        System.out.printf("  %-6s %-20s %12s %12s%n", "Código", "Producto", "Precio", "Existencias");
+        Consola.escribir(String.format("  %-6s %-20s %12s %12s", "Código", "Producto", "Precio", "Existencias"));
         Consola.linea();
     }
 
@@ -247,7 +240,7 @@ public class Inventario {
      * @param i posición del producto
      */
     private static void imprimirRenglon(int i) {
-        System.out.printf("  %-6d %-20s %12s %12d%n", i + 1, Datos.nombres.get(i),
-                Consola.dinero(Datos.precios.get(i)), Datos.existencias.get(i));
+        Consola.escribir(String.format("  %-6d %-20s %12s %12d", i + 1, Datos.nombres.get(i),
+                Consola.dinero(Datos.precios.get(i)), Datos.existencias.get(i)));
     }
 }

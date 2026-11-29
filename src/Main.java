@@ -20,12 +20,17 @@ public class Main {
     /**
      * Inicia el sistema.
      *
-     * @param args no se usan
+     * @param args si se ejecuta como "java Main consola" se usa la consola
+     *             directamente, sin preguntar el modo
      */
     public static void main(String[] args) {
+        if (args.length == 0 || !args[0].equals("consola")) {
+            Consola.elegirModo();
+        }
+
         Consola.titulo("SIGIP - Sistema de Gestión de Inventario y Punto de Venta");
-        System.out.println("  Cafetería universitaria");
-        System.out.println();
+        Consola.escribir("  Cafetería universitaria");
+        Consola.escribir("");
         if (Consola.leerSiNo("¿Deseas cargar productos de ejemplo? (s/n): ")) {
             Datos.cargarProductosDeEjemplo();
             Consola.mostrarExito("Se cargaron " + Datos.totalProductos() + " productos de ejemplo.");
@@ -34,13 +39,10 @@ public class Main {
         int opcion;
         do {
             Consola.titulo("MENÚ PRINCIPAL");
-            System.out.println("  Día de trabajo: " + Datos.textoDiaActual());
-            System.out.println();
-            System.out.println("  1. Inventario");
-            System.out.println("  2. Caja (punto de venta)");
-            System.out.println("  3. Reportes");
-            System.out.println("  0. Salir");
-            opcion = Consola.leerEntero("\nElige una opción: ", 0, 3);
+            Consola.escribir("  Día de trabajo: " + Datos.textoDiaActual());
+            Consola.escribir("");
+            String[] opciones = {"Inventario", "Caja (punto de venta)", "Reportes", "Salir"};
+            opcion = Consola.elegirOpcion(opciones);
 
             switch (opcion) {
                 case 1:
@@ -61,6 +63,8 @@ public class Main {
             }
         } while (opcion != 0);
 
-        System.out.println("\n  Gracias por usar SIGIP. ¡Hasta luego!");
+        Consola.escribir("\n  Gracias por usar SIGIP. ¡Hasta luego!");
+        Consola.mostrarPendiente();
+        System.exit(0);     // cierra también las ventanas si se usaron
     }
 }

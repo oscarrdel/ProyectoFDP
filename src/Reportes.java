@@ -9,11 +9,8 @@ public class Reportes {
         int opcion;
         do {
             Consola.titulo("REPORTES");
-            System.out.println("  1. Reporte de inventario");
-            System.out.println("  2. Ventas de la semana por producto");
-            System.out.println("  3. Ventas de la semana por día");
-            System.out.println("  0. Regresar al menú principal");
-            opcion = Consola.leerEntero("\nElige una opción: ", 0, 3);
+            String[] opciones = {"Reporte de inventario", "Ventas por producto", "Ventas por día", "Regresar"};
+            opcion = Consola.elegirOpcion(opciones);
 
             switch (opcion) {
                 case 1:
@@ -45,12 +42,12 @@ public class Reportes {
     public static void reporteInventario() {
         Consola.titulo("REPORTE DE INVENTARIO");
         if (Datos.totalProductos() == 0) {
-            System.out.println("  El catálogo está vacío.");
+            Consola.escribir("  El catálogo está vacío.");
             return;
         }
 
-        System.out.printf("  %-6s %-20s %11s %7s %14s  %-8s%n",
-                "Código", "Producto", "Precio", "Exist.", "Valor", "Estado");
+        Consola.escribir(String.format("  %-6s %-20s %11s %7s %14s  %-8s",
+                "Código", "Producto", "Precio", "Exist.", "Valor", "Estado"));
         Consola.linea();
 
         int totalPiezas = 0;
@@ -63,8 +60,8 @@ public class Reportes {
             double valor = Caja.redondear(Datos.precios.get(i) * existencia);
             String estado = estadoExistencia(existencia);
 
-            System.out.printf("  %-6d %-20s %11s %7d %14s  %-8s%n", i + 1, Datos.nombres.get(i),
-                    Consola.dinero(Datos.precios.get(i)), existencia, Consola.dinero(valor), estado);
+            Consola.escribir(String.format("  %-6d %-20s %11s %7d %14s  %-8s", i + 1, Datos.nombres.get(i),
+                    Consola.dinero(Datos.precios.get(i)), existencia, Consola.dinero(valor), estado));
 
             totalPiezas += existencia;
             valorTotal += valor;
@@ -76,12 +73,12 @@ public class Reportes {
         }
         Consola.linea();
 
-        System.out.printf("  %-42s %10d%n", "Productos en catálogo:", Datos.totalProductos());
-        System.out.printf("  %-42s %10d%n", "Piezas en existencia:", totalPiezas);
-        System.out.printf("  %-42s %10s%n", "Valor del inventario (precio sin IVA):",
-                Consola.dinero(Caja.redondear(valorTotal)));
-        System.out.printf("  %-42s %10d%n", "Productos agotados:", agotados);
-        System.out.printf("  %-42s %10d%n", "Productos con existencia baja (" + Datos.EXISTENCIA_BAJA + " o menos):", bajos);
+        Consola.escribir(String.format("  %-42s %10d", "Productos en catálogo:", Datos.totalProductos()));
+        Consola.escribir(String.format("  %-42s %10d", "Piezas en existencia:", totalPiezas));
+        Consola.escribir(String.format("  %-42s %10s", "Valor del inventario (precio sin IVA):",
+                Consola.dinero(Caja.redondear(valorTotal))));
+        Consola.escribir(String.format("  %-42s %10d", "Productos agotados:", agotados));
+        Consola.escribir(String.format("  %-42s %10d", "Productos con existencia baja (" + Datos.EXISTENCIA_BAJA + " o menos):", bajos));
     }
 
     /**
@@ -111,16 +108,18 @@ public class Reportes {
     public static void reporteVentasPorProducto() {
         Consola.titulo("VENTAS DE LA SEMANA POR PRODUCTO (piezas)");
         if (Datos.totalProductos() == 0) {
-            System.out.println("  El catálogo está vacío.");
+            Consola.escribir("  El catálogo está vacío.");
             return;
         }
 
+        // Cada renglón se arma por partes en un String y al final se escribe.
         // Encabezado: nombre de producto, 3 letras de cada día, totales
-        System.out.printf("  %-20s", "Producto");
+        String renglon = String.format("  %-20s", "Producto");
         for (int d = 0; d < Datos.NUM_DIAS; d++) {
-            System.out.printf(" %5s", Datos.DIAS[d].substring(0, 3));
+            renglon += String.format(" %5s", Datos.DIAS[d].substring(0, 3));
         }
-        System.out.printf(" %7s %14s%n", "Total", "Importe");
+        renglon += String.format(" %7s %14s", "Total", "Importe");
+        Consola.escribir(renglon);
         Consola.linea();
 
         int[] piezasPorDia = new int[Datos.NUM_DIAS];
@@ -137,15 +136,16 @@ public class Reportes {
             int piezasProducto = 0;
             double importeProducto = 0;
 
-            System.out.printf("  %-20s", Datos.nombres.get(i));
+            renglon = String.format("  %-20s", Datos.nombres.get(i));
             for (int d = 0; d < Datos.NUM_DIAS; d++) {
-                System.out.printf(" %5d", piezas[d]);
+                renglon += String.format(" %5d", piezas[d]);
                 piezasProducto += piezas[d];
                 importeProducto += importes[d];
                 piezasPorDia[d] += piezas[d];
             }
             importeProducto = Caja.redondear(importeProducto);
-            System.out.printf(" %7d %14s%n", piezasProducto, Consola.dinero(importeProducto));
+            renglon += String.format(" %7d %14s", piezasProducto, Consola.dinero(importeProducto));
+            Consola.escribir(renglon);
 
             piezasSemana += piezasProducto;
             importeSemana += importeProducto;
@@ -160,21 +160,22 @@ public class Reportes {
         }
         Consola.linea();
 
-        System.out.printf("  %-20s", "TOTAL");
+        renglon = String.format("  %-20s", "TOTAL");
         for (int d = 0; d < Datos.NUM_DIAS; d++) {
-            System.out.printf(" %5d", piezasPorDia[d]);
+            renglon += String.format(" %5d", piezasPorDia[d]);
         }
-        System.out.printf(" %7d %14s%n", piezasSemana, Consola.dinero(Caja.redondear(importeSemana)));
-        System.out.println("  Importe = precio x piezas, antes de descuentos e IVA.");
-        System.out.println();
+        renglon += String.format(" %7d %14s", piezasSemana, Consola.dinero(Caja.redondear(importeSemana)));
+        Consola.escribir(renglon);
+        Consola.escribir("  Importe = precio x piezas, antes de descuentos e IVA.");
+        Consola.escribir("");
 
         if (masVendido == -1) {
-            System.out.println("  Aún no hay ventas registradas en la semana.");
+            Consola.escribir("  Aún no hay ventas registradas en la semana.");
             return;
         }
-        System.out.println("  Producto más vendido:       " + Datos.nombres.get(masVendido)
+        Consola.escribir("  Producto más vendido:       " + Datos.nombres.get(masVendido)
                 + " (" + maxPiezas + " piezas)");
-        System.out.println("  Producto con mayor importe: " + Datos.nombres.get(mayorImporte)
+        Consola.escribir("  Producto con mayor importe: " + Datos.nombres.get(mayorImporte)
                 + " (" + Consola.dinero(maxImporte) + ")");
 
         String sinVentas = "";
@@ -191,7 +192,7 @@ public class Reportes {
             }
         }
         if (!sinVentas.isEmpty()) {
-            System.out.println("  Productos sin ventas:       " + sinVentas);
+            Consola.escribir("  Productos sin ventas:       " + sinVentas);
         }
     }
 
@@ -206,8 +207,8 @@ public class Reportes {
      */
     public static void reporteVentasPorDia() {
         Consola.titulo("VENTAS DE LA SEMANA POR DÍA");
-        System.out.printf("  %-11s %7s %13s %12s %12s %14s%n",
-                "Día", "Tickets", "Subtotal", "Descuento", "IVA", "Total");
+        Consola.escribir(String.format("  %-11s %7s %13s %12s %12s %14s",
+                "Día", "Tickets", "Subtotal", "Descuento", "IVA", "Total"));
         Consola.linea();
 
         int ticketsSemana = 0;
@@ -223,9 +224,9 @@ public class Reportes {
             if (!Datos.semanaCerrada && d == Datos.diaActual) {
                 dia += "*";
             }
-            System.out.printf("  %-11s %7d %13s %12s %12s %14s%n", dia, Datos.ticketsDia[d],
+            Consola.escribir(String.format("  %-11s %7d %13s %12s %12s %14s", dia, Datos.ticketsDia[d],
                     Consola.dinero(Datos.subtotalDia[d]), Consola.dinero(Datos.descuentoDia[d]),
-                    Consola.dinero(Datos.ivaDia[d]), Consola.dinero(Datos.totalDia[d]));
+                    Consola.dinero(Datos.ivaDia[d]), Consola.dinero(Datos.totalDia[d])));
 
             ticketsSemana += Datos.ticketsDia[d];
             subtotalSemana += Datos.subtotalDia[d];
@@ -239,16 +240,16 @@ public class Reportes {
         }
         Consola.linea();
         totalSemana = Caja.redondear(totalSemana);
-        System.out.printf("  %-11s %7d %13s %12s %12s %14s%n", "SEMANA", ticketsSemana,
+        Consola.escribir(String.format("  %-11s %7d %13s %12s %12s %14s", "SEMANA", ticketsSemana,
                 Consola.dinero(Caja.redondear(subtotalSemana)), Consola.dinero(Caja.redondear(descuentoSemana)),
-                Consola.dinero(Caja.redondear(ivaSemana)), Consola.dinero(totalSemana));
+                Consola.dinero(Caja.redondear(ivaSemana)), Consola.dinero(totalSemana)));
         if (!Datos.semanaCerrada) {
-            System.out.println("  * Día en curso");
+            Consola.escribir("  * Día en curso");
         }
-        System.out.println();
+        Consola.escribir("");
 
         if (mejorDia == -1) {
-            System.out.println("  Aún no hay ventas registradas en la semana.");
+            Consola.escribir("  Aún no hay ventas registradas en la semana.");
             return;
         }
 
@@ -260,9 +261,9 @@ public class Reportes {
         double promedioDiario = Caja.redondear(totalSemana / diasTranscurridos);
         double ticketPromedio = Caja.redondear(totalSemana / ticketsSemana);
 
-        System.out.println("  Día con más ventas:     " + Datos.DIAS[mejorDia] + " (" + Consola.dinero(maxTotal) + ")");
-        System.out.println("  Promedio por día:       " + Consola.dinero(promedioDiario)
+        Consola.escribir("  Día con más ventas:     " + Datos.DIAS[mejorDia] + " (" + Consola.dinero(maxTotal) + ")");
+        Consola.escribir("  Promedio por día:       " + Consola.dinero(promedioDiario)
                 + " (" + diasTranscurridos + " día(s) transcurrido(s))");
-        System.out.println("  Promedio por ticket:    " + Consola.dinero(ticketPromedio));
+        Consola.escribir("  Promedio por ticket:    " + Consola.dinero(ticketPromedio));
     }
 }
