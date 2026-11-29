@@ -1,10 +1,11 @@
-/**
- * Módulo de inventario: registro, consulta y actualización del catálogo de
- * productos y de sus existencias.
+/*
+ * Inventario.java
+ * Aquí se registran, se consultan y se modifican los productos y sus
+ * existencias.
  */
 public class Inventario {
 
-    /** Muestra el menú de inventario hasta que el usuario elija regresar. */
+    // muestra el menú de inventario hasta que el usuario escoja regresar
     public static void menu() {
         int opcion;
         do {
@@ -37,11 +38,9 @@ public class Inventario {
         } while (opcion != 0);
     }
 
-    // ------------------------------------------------------------------
-    // Opciones del menú
-    // ------------------------------------------------------------------
+    // ===== Opciones del menú =====
 
-    /** Pide los datos de un producto nuevo, los valida y lo agrega. */
+    // pide los datos de un producto nuevo, los revisa y lo agrega
     private static void registrarProducto() {
         Consola.titulo("REGISTRAR PRODUCTO NUEVO");
         String nombre = Consola.leerTexto("Nombre del producto: ", Datos.MAX_NOMBRE);
@@ -59,10 +58,8 @@ public class Inventario {
         Consola.pausa();
     }
 
-    /**
-     * Muestra todos los productos en forma de tabla. Lo usan también la caja
-     * y otros menús para que el usuario vea los códigos.
-     */
+    // muestra todos los productos en una tabla
+    // (también lo usan otros menús para que se vean los códigos)
     public static void mostrarCatalogo() {
         if (Datos.totalProductos() == 0) {
             Consola.escribir("  El catálogo está vacío. Registra productos en el menú de inventario.");
@@ -74,11 +71,8 @@ public class Inventario {
         }
     }
 
-    /**
-     * Busca productos por código o por parte del nombre. Si el usuario escribe
-     * un número, se busca por código; si escribe texto, se buscan los nombres
-     * que lo contengan.
-     */
+    // busca productos: si escriben un número busca por código,
+    // si escriben texto busca los nombres que lo tengan
     private static void buscarProducto() {
         Consola.titulo("BUSCAR PRODUCTO");
         if (avisarSiCatalogoVacio()) {
@@ -115,7 +109,7 @@ public class Inventario {
         Consola.pausa();
     }
 
-    /** Suma piezas a las existencias de un producto (llegó mercancía). */
+    // suma piezas a un producto (cuando llega mercancía)
     private static void registrarEntrada() {
         Consola.titulo("ENTRADA DE MERCANCÍA");
         if (avisarSiCatalogoVacio()) {
@@ -129,7 +123,7 @@ public class Inventario {
 
         String nombre = Datos.nombres.get(indice);
         int actual = Datos.existencias.get(indice);
-        int espacio = Datos.EXISTENCIA_MAXIMA - actual;   // lo que aún cabe sin pasar el máximo
+        int espacio = Datos.EXISTENCIA_MAXIMA - actual;   // lo que todavía cabe sin pasarse del máximo
         if (espacio == 0) {
             Consola.mostrarError(nombre + " ya tiene el máximo de " + Datos.EXISTENCIA_MAXIMA + " piezas.");
             Consola.pausa();
@@ -142,7 +136,7 @@ public class Inventario {
         Consola.pausa();
     }
 
-    /** Permite cambiar el nombre, el precio o corregir las existencias. */
+    // deja cambiar el nombre, el precio o corregir las existencias
     private static void modificarProducto() {
         Consola.titulo("MODIFICAR PRODUCTO");
         if (avisarSiCatalogoVacio()) {
@@ -184,11 +178,7 @@ public class Inventario {
         } while (opcion != 0);
     }
 
-    /**
-     * Cambia el nombre de un producto, cuidando que no se repita con otro.
-     *
-     * @param indice posición del producto
-     */
+    // cambia el nombre de un producto, cuidando que no lo tenga otro producto
     private static void cambiarNombre(int indice) {
         String nuevo = Consola.leerTexto("Nuevo nombre: ", Datos.MAX_NOMBRE);
         int otro = Datos.buscarPorNombre(nuevo);
@@ -200,25 +190,16 @@ public class Inventario {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Métodos de apoyo (algunos también los usa la caja)
-    // ------------------------------------------------------------------
+    // ===== Métodos de apoyo (algunos también los usa la caja) =====
 
-    /**
-     * Pide el código de un producto. El 0 sirve para cancelar.
-     *
-     * @return la posición del producto en las listas, o -1 si se canceló
-     */
+    // pide el código de un producto (el 0 es para cancelar)
+    // regresa la posición del producto en las listas, o -1 si se canceló
     public static int seleccionarProducto() {
         int codigo = Consola.leerEntero("\nCódigo del producto (0 para cancelar): ", 0, Datos.totalProductos());
         return codigo - 1;
     }
 
-    /**
-     * Si no hay productos, avisa al usuario.
-     *
-     * @return true si el catálogo está vacío
-     */
+    // si no hay productos avisa y regresa true
     private static boolean avisarSiCatalogoVacio() {
         if (Datos.totalProductos() == 0) {
             Consola.mostrarError("El catálogo está vacío. Primero registra un producto.");
@@ -228,17 +209,13 @@ public class Inventario {
         return false;
     }
 
-    /** Imprime los títulos de las columnas de la tabla de productos. */
+    // escribe los títulos de las columnas de la tabla de productos
     private static void imprimirEncabezado() {
         Consola.escribir(String.format("  %-6s %-20s %12s %12s", "Código", "Producto", "Precio", "Existencias"));
         Consola.linea();
     }
 
-    /**
-     * Imprime un renglón de la tabla de productos.
-     *
-     * @param i posición del producto
-     */
+    // escribe un renglón de la tabla con el producto de la posición i
     private static void imprimirRenglon(int i) {
         Consola.escribir(String.format("  %-6d %-20s %12s %12d", i + 1, Datos.nombres.get(i),
                 Consola.dinero(Datos.precios.get(i)), Datos.existencias.get(i)));
