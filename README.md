@@ -1,2 +1,51 @@
-# ProyectoFDP
-Proyecto de fundamentos de programacion del tec jajaj
+# SIGIP — Sistema de Gestión de Inventario y Punto de Venta
+
+Proyecto final integrador de **Fundamentos de Programación** (Ingeniería en Sistemas Computacionales, primer semestre).
+
+Aplicación de consola en Java para una cafetería universitaria: administra el catálogo de productos, cobra ventas con IVA y descuento por volumen, y genera reportes semanales (lunes a viernes).
+
+**Equipo:** Ian Alfonso Garcia Rubio · Raul Emilio Mendez Mendez · Oscar Gabriel Reyes Delgado
+
+**Docente:** Nora Esmeralda Cancela Garcia
+
+El documento técnico está en [docs/Documento_Tecnico_SIGIP.docx](docs/Documento_Tecnico_SIGIP.docx).
+
+## Cómo compilar y ejecutar
+
+Se necesita el JDK de Java instalado. Desde la carpeta del proyecto:
+
+```powershell
+javac -d out src/*.java
+```
+
+```powershell
+java -cp out Main
+```
+
+También se puede abrir la carpeta `src` en cualquier IDE (NetBeans, IntelliJ, VS Code) y ejecutar `Main.java`.
+
+## Estructura del código
+
+| Archivo | Responsabilidad |
+|---|---|
+| `src/Main.java` | Menú principal; manda a cada módulo |
+| `src/Inventario.java` | Registrar, consultar, buscar y modificar productos; entradas de mercancía |
+| `src/Caja.java` | Ventas (ticket, cobro, cambio), cálculo de descuento e IVA, corte y cierre del día |
+| `src/Reportes.java` | Reporte de inventario y reportes de ventas por producto y por día |
+| `src/Consola.java` | Lectura y validación de todo lo que escribe el usuario; formato de pantalla |
+| `src/Datos.java` | Datos en memoria (listas paralelas y arreglos) y reglas del negocio |
+
+## Reglas del negocio
+
+- **IVA:** 16 % sobre el subtotal ya con descuento.
+- **Descuento:** 10 % cuando el subtotal (antes de IVA) llega a $500.00.
+- Los precios del catálogo se capturan **sin IVA**.
+- No se aceptan precios ni cantidades no positivas, ni ventas mayores a las existencias.
+- Las ventas se registran en el día de trabajo actual. Al cerrar el viernes se cierra la semana.
+
+## Estructuras de datos
+
+- **Catálogo:** listas paralelas `ArrayList` (`nombres`, `precios`, `existencias`). El producto en la posición `i` tiene sus datos en el índice `i` de cada lista; su código es `i + 1`.
+- **Ventas por producto y día:** `ArrayList<int[]> unidadesVendidas` y `ArrayList<double[]> importesVendidos`. Cada producto tiene un arreglo de 5 casillas, una por día, y en conjunto forman una matriz productos × días.
+- **Resumen por día:** arreglos de 5 posiciones (`ticketsDia`, `subtotalDia`, `descuentoDia`, `ivaDia`, `totalDia`).
+- **Ticket en curso:** dos listas paralelas, una con los productos y otra con las cantidades.
