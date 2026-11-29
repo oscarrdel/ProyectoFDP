@@ -425,8 +425,10 @@ public class Consola {
      */
     public static void mostrarError(String mensaje) {
         if (modoVentanas) {
+            // Los espacios del final dan margen: al medir texto en negritas, Java
+            // a veces calcula el ancho un poco corto y recortaría la última letra.
             pantalla += "<font face='SansSerif' size='4' color='" + COLOR_ERROR + "'><b>"
-                    + aHtml("  Error: " + mensaje + " ") + "</b></font><br>";
+                    + aHtml("  Error: " + mensaje + "      ") + "</b></font><br>";
         } else {
             escribir("  [ERROR] " + mensaje);
         }
@@ -440,7 +442,7 @@ public class Consola {
     public static void mostrarExito(String mensaje) {
         if (modoVentanas) {
             pantalla += "<font face='SansSerif' size='4' color='" + COLOR_EXITO + "'><b>"
-                    + aHtml("  Listo: " + mensaje + " ") + "</b></font><br>";
+                    + aHtml("  Listo: " + mensaje + "      ") + "</b></font><br>";
         } else {
             escribir("  [OK] " + mensaje);
         }
