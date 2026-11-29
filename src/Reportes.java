@@ -1,10 +1,11 @@
-/**
- * Módulo de reportes: inventario actual y ventas de la semana, tanto por
- * producto como por día.
+/*
+ * Reportes.java
+ * Aquí están los reportes: el inventario que hay y las ventas de la
+ * semana, por producto y por día.
  */
 public class Reportes {
 
-    /** Muestra el menú de reportes hasta que el usuario elija regresar. */
+    // muestra el menú de reportes hasta que el usuario escoja regresar
     public static void menu() {
         int opcion;
         do {
@@ -31,14 +32,10 @@ public class Reportes {
         } while (opcion != 0);
     }
 
-    // ------------------------------------------------------------------
-    // Inventario
-    // ------------------------------------------------------------------
+    // ===== Inventario =====
 
-    /**
-     * Muestra cada producto con sus existencias, su valor y su estado
-     * (OK, BAJO o AGOTADO), además de los totales del inventario.
-     */
+    // muestra cada producto con sus existencias, cuánto vale lo que hay y su
+    // estado (OK, BAJO o AGOTADO), y al final los totales
     public static void reporteInventario() {
         Consola.titulo("REPORTE DE INVENTARIO");
         if (Datos.totalProductos() == 0) {
@@ -81,12 +78,7 @@ public class Reportes {
         Consola.escribir(String.format("  %-42s %10d", "Productos con existencia baja (" + Datos.EXISTENCIA_BAJA + " o menos):", bajos));
     }
 
-    /**
-     * Clasifica las existencias de un producto.
-     *
-     * @param existencia piezas disponibles
-     * @return "AGOTADO", "BAJO" u "OK"
-     */
+    // dice si un producto está "AGOTADO", "BAJO" u "OK" según sus piezas
     private static String estadoExistencia(int existencia) {
         if (existencia == 0) {
             return "AGOTADO";
@@ -96,15 +88,10 @@ public class Reportes {
         return "OK";
     }
 
-    // ------------------------------------------------------------------
-    // Ventas por producto
-    // ------------------------------------------------------------------
+    // ===== Ventas por producto =====
 
-    /**
-     * Muestra la "matriz" de piezas vendidas por producto (renglones) y por
-     * día (columnas), con el total de piezas e importe de cada producto, el
-     * total de cada día y el producto más vendido.
-     */
+    // muestra la "matriz" de piezas vendidas: productos en los renglones y
+    // días en las columnas, con los totales y el producto más vendido
     public static void reporteVentasPorProducto() {
         Consola.titulo("VENTAS DE LA SEMANA POR PRODUCTO (piezas)");
         if (Datos.totalProductos() == 0) {
@@ -112,8 +99,8 @@ public class Reportes {
             return;
         }
 
-        // Cada renglón se arma por partes en un String y al final se escribe.
-        // Encabezado: nombre de producto, 3 letras de cada día, totales
+        // cada renglón lo vamos armando en un String y al final lo escribimos
+        // encabezado: producto, las 3 primeras letras de cada día y los totales
         String renglon = String.format("  %-20s", "Producto");
         for (int d = 0; d < Datos.NUM_DIAS; d++) {
             renglon += String.format(" %5s", Datos.DIAS[d].substring(0, 3));
@@ -196,15 +183,10 @@ public class Reportes {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Ventas por día
-    // ------------------------------------------------------------------
+    // ===== Ventas por día =====
 
-    /**
-     * Muestra por cada día: número de ventas, subtotal, descuentos, IVA y
-     * total cobrado; además los totales de la semana, el mejor día y los
-     * promedios.
-     */
+    // muestra de cada día: ventas, subtotal, descuentos, IVA y total;
+    // y al final los totales de la semana, el mejor día y los promedios
     public static void reporteVentasPorDia() {
         Consola.titulo("VENTAS DE LA SEMANA POR DÍA");
         Consola.escribir(String.format("  %-11s %7s %13s %12s %12s %14s",
@@ -253,7 +235,7 @@ public class Reportes {
             return;
         }
 
-        // Días transcurridos: los cerrados más el día en curso
+        // días que han pasado: los que ya se cerraron más el día de hoy
         int diasTranscurridos = Datos.diaActual + 1;
         if (Datos.semanaCerrada) {
             diasTranscurridos = Datos.NUM_DIAS;
