@@ -47,7 +47,7 @@ public class Caja {
      * qué producto es (su posición) y cuántas piezas lleva.
      * El inventario NO cambia hasta que se cobra; si se cancela no pasa nada.
      */
-    private static void nuevaVenta() {
+    public static void nuevaVenta() {
         if (Datos.semanaCerrada) {
             Consola.mostrarError("La semana ya está cerrada; no se pueden registrar más ventas.");
             Consola.pausa();
@@ -89,7 +89,7 @@ public class Caja {
 
     // agrega un producto al ticket sin dejar pedir más piezas de las que hay
     // (también cuenta las que ya están en el ticket)
-    private static void agregarAlTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
+    public static void agregarAlTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
         Consola.escribir("");
         mostrarDisponibles(productos, cantidades);
         int indice = Inventario.seleccionarProducto();
@@ -128,7 +128,7 @@ public class Caja {
     }
 
     // quita un renglón completo del ticket
-    private static void quitarDelTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
+    public static void quitarDelTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
         if (productos.isEmpty()) {
             Consola.mostrarError("El ticket está vacío.");
             Consola.pausa();
@@ -145,7 +145,7 @@ public class Caja {
     }
 
     // pregunta si se quiere cancelar la venta; regresa true si se canceló
-    private static boolean cancelarVenta(ArrayList<Integer> productos) {
+    public static boolean cancelarVenta(ArrayList<Integer> productos) {
         if (productos.isEmpty()) {
             return true;
         }
@@ -159,7 +159,7 @@ public class Caja {
 
     // calcula los totales, pide el pago, guarda la venta y muestra el ticket
     // regresa true si sí se cobró
-    private static boolean cobrar(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
+    public static boolean cobrar(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
         if (productos.isEmpty()) {
             Consola.mostrarError("Agrega al menos un producto antes de cobrar.");
             Consola.pausa();
@@ -192,7 +192,7 @@ public class Caja {
 
     // guarda una venta ya cobrada: resta las existencias y suma las piezas,
     // el dinero y los totales en el día actual
-    private static void registrarVenta(ArrayList<Integer> productos, ArrayList<Integer> cantidades,
+    public static void registrarVenta(ArrayList<Integer> productos, ArrayList<Integer> cantidades,
                                        double subtotal, double descuento, double iva, double total) {
         int dia = Datos.diaActual;
         for (int r = 0; r < productos.size(); r++) {
@@ -249,7 +249,7 @@ public class Caja {
     // ===== Control de los días =====
 
     // muestra el corte (resumen) del día actual
-    private static void verCorteDelDia() {
+    public static void verCorteDelDia() {
         if (Datos.semanaCerrada) {
             Consola.mostrarError("La semana está cerrada. Consulta los reportes semanales.");
         } else {
@@ -260,7 +260,7 @@ public class Caja {
 
     // cierra el día y pasa al siguiente
     // si se cierra el viernes, se cierra la semana y ya no se puede vender
-    private static void cerrarDia() {
+    public static void cerrarDia() {
         if (Datos.semanaCerrada) {
             Consola.mostrarError("La semana ya está cerrada.");
             Consola.pausa();
@@ -283,7 +283,7 @@ public class Caja {
     }
 
     // escribe el resumen de ventas de un día (0 = lunes)
-    private static void imprimirCorte(int dia) {
+    public static void imprimirCorte(int dia) {
         Consola.titulo("CORTE DEL DÍA - " + Datos.DIAS[dia]);
         Consola.escribir(String.format("  %-28s %15d", "Ventas (tickets):", Datos.ticketsDia[dia]));
         Consola.escribir(String.format("  %-28s %15s", "Subtotal:", Consola.dinero(Datos.subtotalDia[dia])));
@@ -309,7 +309,7 @@ public class Caja {
     // ===== Mostrar el ticket =====
 
     // cuántas piezas de un producto ya están en el ticket (0 si no está)
-    private static int cantidadEnTicket(int indice, ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
+    public static int cantidadEnTicket(int indice, ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
         int renglon = productos.indexOf(indice);
         if (renglon == -1) {
             return 0;
@@ -319,7 +319,7 @@ public class Caja {
 
     // muestra los productos con las piezas que todavía se pueden vender
     // (ya restando las que están en el ticket)
-    private static void mostrarDisponibles(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
+    public static void mostrarDisponibles(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
         Consola.escribir(String.format("  %-6s %-20s %12s %12s", "Código", "Producto", "Precio", "Disponibles"));
         Consola.linea();
         for (int i = 0; i < Datos.totalProductos(); i++) {
@@ -334,7 +334,7 @@ public class Caja {
     }
 
     // muestra lo que lleva el ticket y su subtotal
-    private static void mostrarTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
+    public static void mostrarTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
         if (productos.isEmpty()) {
             Consola.escribir("  (El ticket está vacío)");
             return;
@@ -351,7 +351,7 @@ public class Caja {
     }
 
     // escribe la tabla con los productos del ticket
-    private static void imprimirRenglonesTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
+    public static void imprimirRenglonesTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
         Consola.escribir(String.format("  %-3s %-20s %8s %12s %12s %15s", "#", "Producto", "Cód.", "Cantidad", "P. unit.", "Importe"));
         Consola.linea();
         for (int r = 0; r < productos.size(); r++) {
@@ -364,7 +364,7 @@ public class Caja {
     }
 
     // escribe el subtotal, el descuento, el IVA y el total
-    private static void mostrarTotales(double subtotal, double descuento, double iva, double total) {
+    public static void mostrarTotales(double subtotal, double descuento, double iva, double total) {
         Consola.escribir(String.format("  %-28s %15s", "Subtotal:", Consola.dinero(subtotal)));
         if (descuento > 0) {
             Consola.escribir(String.format("  %-28s %15s", "Descuento (10%):", "-" + Consola.dinero(descuento)));
@@ -377,7 +377,7 @@ public class Caja {
     }
 
     // escribe el ticket final de una venta que ya se cobró
-    private static void imprimirTicketFinal(ArrayList<Integer> productos, ArrayList<Integer> cantidades,
+    public static void imprimirTicketFinal(ArrayList<Integer> productos, ArrayList<Integer> cantidades,
                                             double subtotal, double descuento, double iva, double total,
                                             double pago, double cambio) {
         int folio = 0;

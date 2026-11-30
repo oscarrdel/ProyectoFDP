@@ -79,7 +79,7 @@ public class Reportes {
     }
 
     // dice si un producto está "AGOTADO", "BAJO" u "OK" según sus piezas
-    private static String estadoExistencia(int existencia) {
+    public static String estadoExistencia(int existencia) {
         if (existencia == 0) {
             return "AGOTADO";
         } else if (existencia <= Datos.EXISTENCIA_BAJA) {
