@@ -79,7 +79,6 @@ public class Reportes {
     }
 
     // dice si un producto está "AGOTADO", "BAJO" u "OK" según sus piezas
-    // (es public porque el Servidor de la versión web también lo usa)
     public static String estadoExistencia(int existencia) {
         if (existencia == 0) {
             return "AGOTADO";

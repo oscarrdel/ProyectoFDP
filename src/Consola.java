@@ -24,40 +24,40 @@ import javax.swing.UIManager;
 public class Consola {
 
     // el lector del teclado (se usa en modo consola)
-    private static final Scanner teclado = new Scanner(System.in);
+    public static final Scanner teclado = new Scanner(System.in);
 
     // true si se usan ventanas, false si se usa la consola
-    private static boolean modoVentanas = false;
+    public static boolean modoVentanas = false;
 
     // true si se escogió la versión web (de esa se encarga Servidor)
-    private static boolean modoWeb = false;
+    public static boolean modoWeb = false;
 
     // aquí se junta el texto que se va a mostrar en la siguiente ventana
-    private static String pantalla = "";
+    public static String pantalla = "";
 
     // título que llevan todas las ventanas
-    private static final String TITULO_VENTANA = "SIGIP - Cafetería universitaria";
+    public static final String TITULO_VENTANA = "SIGIP - Cafetería universitaria";
 
     // colores de las ventanas en formato HTML (#rojo verde azul)
-    private static final String COLOR_PRINCIPAL = "#467886";   // azul de la portada
-    private static final String COLOR_ERROR = "#C0392B";       // rojo
-    private static final String COLOR_EXITO = "#1E8449";       // verde
-    private static final String COLOR_LINEAS = "#A9BCC2";      // gris azulado
+    public static final String COLOR_PRINCIPAL = "#467886";   // azul de la portada
+    public static final String COLOR_ERROR = "#C0392B";       // rojo
+    public static final String COLOR_EXITO = "#1E8449";       // verde
+    public static final String COLOR_LINEAS = "#A9BCC2";      // gris azulado
 
     // ancho en pixeles de la barra de título (para que las ventanas midan parecido)
-    private static final int ANCHO_VENTANA = 600;
+    public static final int ANCHO_VENTANA = 600;
 
     // máximo de dígitos de un entero (para que el número quepa en un int)
-    private static final int MAX_DIGITOS_ENTERO = 9;
+    public static final int MAX_DIGITOS_ENTERO = 9;
 
     // máximo de dígitos antes del punto en una cantidad con decimales
-    private static final int MAX_DIGITOS_DECIMAL = 12;
+    public static final int MAX_DIGITOS_DECIMAL = 12;
 
     // máximo de decimales (centavos)
-    private static final int MAX_DECIMALES = 2;
+    public static final int MAX_DECIMALES = 2;
 
     // largo de las líneas separadoras
-    private static final int ANCHO = 76;
+    public static final int ANCHO = 76;
 
     // ===== Modo de trabajo =====
 
@@ -86,7 +86,7 @@ public class Consola {
      * botones, el fondo, la letra y los textos de los botones.
      * Se tiene que llamar antes de mostrar la primera ventana.
      */
-    private static void configurarEstilo() {
+    public static void configurarEstilo() {
         // le decimos a Java qué estilo usar (tiene que ir primero)
         System.setProperty("swing.defaultlaf", "javax.swing.plaf.nimbus.NimbusLookAndFeel");
 
@@ -390,14 +390,14 @@ public class Consola {
      *    el mensaje llevara "\n", JOptionPane lo partiría en renglones y
      *    solo el primero se vería como HTML.
      */
-    private static String aHtml(String texto) {
+    public static String aHtml(String texto) {
         String html = texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
         html = html.replace(" ", "&nbsp;");
         return html.replace("\n", "<br>");
     }
 
     // arma la barra del título: una tabla de una sola celda con fondo azul
-    private static String encabezado(String texto) {
+    public static String encabezado(String texto) {
         return "<table width='" + ANCHO_VENTANA + "' cellpadding='8' bgcolor='" + COLOR_PRINCIPAL + "'><tr><td>"
                 + "<font face='SansSerif' size='5' color='white'><b>" + aHtml(texto) + "</b></font>"
                 + "</td></tr></table>";
@@ -406,7 +406,7 @@ public class Consola {
     // junta todo lo que hay en "pantalla" más la pregunta del final (si hay)
     // en un solo mensaje para la ventana. Usa letra de ancho fijo para que
     // las tablas se vean en columnas.
-    private static String armarVentana(String pregunta) {
+    public static String armarVentana(String pregunta) {
         String html = "<html><body style='font-family: Monospaced; font-size: 12pt'>" + pantalla;
         if (!pregunta.trim().isEmpty()) {
             html += "<br><font face='SansSerif' size='5' color='" + COLOR_PRINCIPAL + "'><b>"

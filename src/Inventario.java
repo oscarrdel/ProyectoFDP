@@ -41,7 +41,7 @@ public class Inventario {
     // ===== Opciones del menú =====
 
     // pide los datos de un producto nuevo, los revisa y lo agrega
-    private static void registrarProducto() {
+    public static void registrarProducto() {
         Consola.titulo("REGISTRAR PRODUCTO NUEVO");
         String nombre = Consola.leerTexto("Nombre del producto: ", Datos.MAX_NOMBRE);
         if (Datos.buscarPorNombre(nombre) != -1) {
@@ -73,7 +73,7 @@ public class Inventario {
 
     // busca productos: si escriben un número busca por código,
     // si escriben texto busca los nombres que lo tengan
-    private static void buscarProducto() {
+    public static void buscarProducto() {
         Consola.titulo("BUSCAR PRODUCTO");
         if (avisarSiCatalogoVacio()) {
             return;
@@ -110,7 +110,7 @@ public class Inventario {
     }
 
     // suma piezas a un producto (cuando llega mercancía)
-    private static void registrarEntrada() {
+    public static void registrarEntrada() {
         Consola.titulo("ENTRADA DE MERCANCÍA");
         if (avisarSiCatalogoVacio()) {
             return;
@@ -137,7 +137,7 @@ public class Inventario {
     }
 
     // deja cambiar el nombre, el precio o corregir las existencias
-    private static void modificarProducto() {
+    public static void modificarProducto() {
         Consola.titulo("MODIFICAR PRODUCTO");
         if (avisarSiCatalogoVacio()) {
             return;
@@ -179,7 +179,7 @@ public class Inventario {
     }
 
     // cambia el nombre de un producto, cuidando que no lo tenga otro producto
-    private static void cambiarNombre(int indice) {
+    public static void cambiarNombre(int indice) {
         String nuevo = Consola.leerTexto("Nuevo nombre: ", Datos.MAX_NOMBRE);
         int otro = Datos.buscarPorNombre(nuevo);
         if (otro != -1 && otro != indice) {
@@ -200,7 +200,7 @@ public class Inventario {
     }
 
     // si no hay productos avisa y regresa true
-    private static boolean avisarSiCatalogoVacio() {
+    public static boolean avisarSiCatalogoVacio() {
         if (Datos.totalProductos() == 0) {
             Consola.mostrarError("El catálogo está vacío. Primero registra un producto.");
             Consola.pausa();
@@ -210,13 +210,13 @@ public class Inventario {
     }
 
     // escribe los títulos de las columnas de la tabla de productos
-    private static void imprimirEncabezado() {
+    public static void imprimirEncabezado() {
         Consola.escribir(String.format("  %-6s %-20s %12s %12s", "Código", "Producto", "Precio", "Existencias"));
         Consola.linea();
     }
 
     // escribe un renglón de la tabla con el producto de la posición i
-    private static void imprimirRenglon(int i) {
+    public static void imprimirRenglon(int i) {
         Consola.escribir(String.format("  %-6d %-20s %12s %12d", i + 1, Datos.nombres.get(i),
                 Consola.dinero(Datos.precios.get(i)), Datos.existencias.get(i)));
     }

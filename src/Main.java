@@ -17,8 +17,6 @@
  */
 public class Main {
 
-    // "java Main consola" entra directo a la consola y "java Main web"
-    // levanta directo la versión web, sin preguntar el modo
     public static void main(String[] args) {
         String modo = "";
         if (args.length > 0) {

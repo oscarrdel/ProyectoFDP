@@ -41,7 +41,7 @@ public class Servidor {
     public static final int PUERTO = 8080;
 
     // dónde está la página (dentro de la carpeta del proyecto)
-    private static final Path PAGINA = Path.of("web", "index.html");
+    public static final Path PAGINA = Path.of("web", "index.html");
 
     // ===== Arranque =====
 
@@ -104,7 +104,7 @@ public class Servidor {
     }
 
     // abre la página en el navegador (si la computadora lo permite)
-    private static void abrirNavegador(String direccion) {
+    public static void abrirNavegador(String direccion) {
         // con "java -Dsigip.navegador=no ..." no se abre (lo usamos para las pruebas)
         if ("no".equals(System.getProperty("sigip.navegador"))) {
             return;
@@ -124,7 +124,7 @@ public class Servidor {
     // ===== Página y estado =====
 
     // manda la página web/index.html
-    private static void pagina(HttpExchange intercambio) throws IOException {
+    public static void pagina(HttpExchange intercambio) throws IOException {
         String ruta = intercambio.getRequestURI().getPath();
         if (!ruta.equals("/") && !ruta.equals("/index.html")) {
             enviar(intercambio, 404, "text/plain; charset=utf-8", "No encontrado".getBytes(StandardCharsets.UTF_8));
@@ -139,14 +139,14 @@ public class Servidor {
     }
 
     // /api/estado: día de trabajo, si la semana está cerrada y las reglas
-    private static void estado(HttpExchange intercambio) throws IOException {
+    public static void estado(HttpExchange intercambio) throws IOException {
         responderJson(intercambio, 200, "{\"ok\":true," + estadoJson() + "}");
     }
 
     // ===== Inventario =====
 
     // /api/catalogo: todos los productos
-    private static void catalogo(HttpExchange intercambio) throws IOException {
+    public static void catalogo(HttpExchange intercambio) throws IOException {
         StringBuilder json = new StringBuilder("{\"ok\":true,\"productos\":[");
         for (int i = 0; i < Datos.totalProductos(); i++) {
             if (i > 0) {
@@ -159,7 +159,7 @@ public class Servidor {
     }
 
     // /api/ejemplos: carga los productos de ejemplo (solo si no hay productos)
-    private static void cargarEjemplos(HttpExchange intercambio) throws IOException {
+    public static void cargarEjemplos(HttpExchange intercambio) throws IOException {
         if (!esPost(intercambio)) {
             return;
         }
@@ -172,7 +172,7 @@ public class Servidor {
     }
 
     // /api/productos: registra un producto nuevo (nombre, precio y existencia)
-    private static void registrarProducto(HttpExchange intercambio) throws IOException {
+    public static void registrarProducto(HttpExchange intercambio) throws IOException {
         if (!esPost(intercambio)) {
             return;
         }
@@ -200,7 +200,7 @@ public class Servidor {
     }
 
     // /api/buscar: busca por código (si es número) o por parte del nombre
-    private static void buscar(HttpExchange intercambio) throws IOException {
+    public static void buscar(HttpExchange intercambio) throws IOException {
         String criterio = parametro(leerParametros(intercambio), "criterio").trim();
         if (criterio.isEmpty() || criterio.length() > Datos.MAX_NOMBRE) {
             responderError(intercambio, "Escribe un código o parte del nombre (máximo "
@@ -233,7 +233,7 @@ public class Servidor {
     }
 
     // /api/modificar: cambia el nombre, el precio o corrige las existencias
-    private static void modificar(HttpExchange intercambio) throws IOException {
+    public static void modificar(HttpExchange intercambio) throws IOException {
         if (!esPost(intercambio)) {
             return;
         }
@@ -281,7 +281,7 @@ public class Servidor {
     }
 
     // /api/entrada: suma piezas a un producto (cuando llega mercancía)
-    private static void entrada(HttpExchange intercambio) throws IOException {
+    public static void entrada(HttpExchange intercambio) throws IOException {
         if (!esPost(intercambio)) {
             return;
         }
@@ -319,7 +319,7 @@ public class Servidor {
     // /api/ticket: calcula los totales de un ticket SIN cobrarlo
     // la página lo llama cada vez que cambia el ticket, así los totales
     // que se ven siempre los calcula Java
-    private static void calcularTicket(HttpExchange intercambio) throws IOException {
+    public static void calcularTicket(HttpExchange intercambio) throws IOException {
         if (!esPost(intercambio)) {
             return;
         }
@@ -335,7 +335,7 @@ public class Servidor {
 
     // /api/cobrar: vuelve a revisar el ticket y las existencias, revisa el
     // pago y guarda la venta con Caja.registrarVenta
-    private static void cobrar(HttpExchange intercambio) throws IOException {
+    public static void cobrar(HttpExchange intercambio) throws IOException {
         if (!esPost(intercambio)) {
             return;
         }
@@ -387,7 +387,7 @@ public class Servidor {
     }
 
     // /api/corte: resumen del día actual
-    private static void corte(HttpExchange intercambio) throws IOException {
+    public static void corte(HttpExchange intercambio) throws IOException {
         if (Datos.semanaCerrada) {
             responderError(intercambio, "La semana está cerrada. Consulta los reportes semanales.");
             return;
@@ -396,7 +396,7 @@ public class Servidor {
     }
 
     // /api/cerrarDia: cierra el día con Caja.avanzarDia
-    private static void cerrarDia(HttpExchange intercambio) throws IOException {
+    public static void cerrarDia(HttpExchange intercambio) throws IOException {
         if (!esPost(intercambio)) {
             return;
         }
@@ -419,7 +419,7 @@ public class Servidor {
     // ===== Reportes (mismos totales que el módulo Reportes) =====
 
     // /api/reportes/inventario: existencias, valor y estado de cada producto
-    private static void reporteInventario(HttpExchange intercambio) throws IOException {
+    public static void reporteInventario(HttpExchange intercambio) throws IOException {
         StringBuilder json = new StringBuilder("{\"ok\":true,\"productos\":[");
         int totalPiezas = 0;
         double valorTotal = 0;
@@ -457,7 +457,7 @@ public class Servidor {
     }
 
     // /api/reportes/productos: la matriz de piezas por producto y por día
-    private static void reporteProductos(HttpExchange intercambio) throws IOException {
+    public static void reporteProductos(HttpExchange intercambio) throws IOException {
         StringBuilder json = new StringBuilder("{\"ok\":true,\"dias\":" + listaTextos(Datos.DIAS) + ",\"productos\":[");
         int[] piezasPorDia = new int[Datos.NUM_DIAS];
         int piezasSemana = 0;
@@ -520,7 +520,7 @@ public class Servidor {
     }
 
     // /api/reportes/dias: ventas, subtotal, descuento, IVA y total de cada día
-    private static void reporteDias(HttpExchange intercambio) throws IOException {
+    public static void reporteDias(HttpExchange intercambio) throws IOException {
         StringBuilder json = new StringBuilder("{\"ok\":true,\"dias\":[");
         int ticketsSemana = 0;
         double subtotalSemana = 0;
@@ -584,7 +584,7 @@ public class Servidor {
     // revisa que el texto sea un número entero entre minimo y maximo
     // "dato" es el nombre que sale en el mensaje, por ejemplo "La cantidad"
     // regresa el mensaje de error, o null si está bien
-    private static String validarEntero(String texto, int minimo, int maximo, String dato) {
+    public static String validarEntero(String texto, int minimo, int maximo, String dato) {
         String limpio = texto.trim();
         if (!Consola.esEntero(limpio)) {
             return dato + " debe ser un número entero, sin letras, espacios ni decimales.";
@@ -598,7 +598,7 @@ public class Servidor {
 
     // revisa una cantidad de dinero (máximo 2 decimales) entre minimo y maximo
     // acepta punto o coma; regresa el mensaje de error, o null si está bien
-    private static String validarDecimal(String texto, double minimo, double maximo, String dato) {
+    public static String validarDecimal(String texto, double minimo, double maximo, String dato) {
         String limpio = texto.trim().replace(',', '.');
         if (!Consola.esDecimal(limpio)) {
             return dato + " debe ser una cantidad como 25 o 25.50 (positiva y con máximo 2 decimales).";
@@ -614,7 +614,7 @@ public class Servidor {
     // no lo tenga otro producto. indicePropio es la posición del producto que
     // se está modificando, o -1 si es un producto nuevo.
     // regresa el mensaje de error, o null si está bien
-    private static String validarNombre(String nombre, int indicePropio) {
+    public static String validarNombre(String nombre, int indicePropio) {
         if (nombre.isEmpty()) {
             return "El nombre no puede quedar vacío.";
         }
@@ -633,7 +633,7 @@ public class Servidor {
 
     // revisa que el código sea de un producto que sí existe
     // regresa el mensaje de error, o null si está bien
-    private static String validarCodigo(String codigo) {
+    public static String validarCodigo(String codigo) {
         if (Datos.totalProductos() == 0) {
             return "El catálogo está vacío. Primero registra un producto.";
         }
@@ -647,7 +647,7 @@ public class Servidor {
      * suman sus piezas. Al final revisa que sí haya existencias.
      * Regresa el mensaje de error, o null si el ticket está bien.
      */
-    private static String leerTicket(String items, ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
+    public static String leerTicket(String items, ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
         if (items.trim().isEmpty()) {
             return "Agrega al menos un producto al ticket.";
         }
@@ -688,14 +688,14 @@ public class Servidor {
     }
 
     // pasa a número una cantidad que ya se revisó con validarDecimal
-    private static double aDecimal(String texto) {
+    public static double aDecimal(String texto) {
         return Double.parseDouble(texto.trim().replace(',', '.'));
     }
 
     // ===== Armado de JSON con StringBuilder =====
 
     // parte del JSON con el día de trabajo y las reglas del negocio
-    private static String estadoJson() {
+    public static String estadoJson() {
         StringBuilder json = new StringBuilder();
         json.append("\"diaActual\":").append(Datos.diaActual);
         json.append(",\"dia\":").append(texto(Datos.textoDiaActual()));
@@ -717,7 +717,7 @@ public class Servidor {
     }
 
     // JSON de un producto
-    private static String productoJson(int i) {
+    public static String productoJson(int i) {
         int existencia = Datos.existencias.get(i);
         StringBuilder json = new StringBuilder();
         json.append("{\"codigo\":").append(i + 1);
@@ -731,7 +731,7 @@ public class Servidor {
 
     // JSON con los totales de un ticket: renglones, subtotal, descuento, IVA,
     // total y cuánto falta para el descuento (todo lo calcula Caja)
-    private static String desgloseJson(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
+    public static String desgloseJson(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
         double subtotal = Caja.calcularSubtotal(productos, cantidades);
         double descuento = Caja.calcularDescuento(subtotal);
         double iva = Caja.calcularIva(subtotal - descuento);
@@ -765,7 +765,7 @@ public class Servidor {
     }
 
     // JSON del corte de un día (igual que el corte de la Caja)
-    private static String corteJson(int dia) {
+    public static String corteJson(int dia) {
         StringBuilder json = new StringBuilder("{");
         json.append("\"dia\":").append(texto(Datos.DIAS[dia]));
         json.append(",\"tickets\":").append(Datos.ticketsDia[dia]);
@@ -793,7 +793,7 @@ public class Servidor {
 
     // pasa un texto a formato JSON: lo pone entre comillas y le pone una
     // diagonal \ antes de las comillas y diagonales que tenga adentro
-    private static String texto(String valor) {
+    public static String texto(String valor) {
         StringBuilder json = new StringBuilder("\"");
         for (int i = 0; i < valor.length(); i++) {
             char c = valor.charAt(i);
@@ -809,7 +809,7 @@ public class Servidor {
     }
 
     // arreglo de textos en JSON, por ejemplo ["Lunes","Martes"]
-    private static String listaTextos(String[] valores) {
+    public static String listaTextos(String[] valores) {
         StringBuilder json = new StringBuilder("[");
         for (int i = 0; i < valores.length; i++) {
             if (i > 0) {
@@ -824,7 +824,7 @@ public class Servidor {
 
     // revisa que la petición sea POST (las que cambian datos)
     // si no lo es, contesta con un error y regresa false
-    private static boolean esPost(HttpExchange intercambio) throws IOException {
+    public static boolean esPost(HttpExchange intercambio) throws IOException {
         if (intercambio.getRequestMethod().equals("POST")) {
             return true;
         }
@@ -834,7 +834,7 @@ public class Servidor {
 
     // lee los datos que mandó la página: los de la dirección (después del
     // "?") y los del cuerpo. Los dos vienen como "nombre=valor&nombre=valor"
-    private static HashMap<String, String> leerParametros(HttpExchange intercambio) throws IOException {
+    public static HashMap<String, String> leerParametros(HttpExchange intercambio) throws IOException {
         HashMap<String, String> parametros = new HashMap<>();
         agregarParametros(intercambio.getRequestURI().getRawQuery(), parametros);
         String cuerpo = new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
@@ -843,7 +843,7 @@ public class Servidor {
     }
 
     // separa un texto "a=1&b=2" y guarda cada nombre con su valor
-    private static void agregarParametros(String texto, HashMap<String, String> parametros) {
+    public static void agregarParametros(String texto, HashMap<String, String> parametros) {
         if (texto == null || texto.isEmpty()) {
             return;
         }
@@ -860,7 +860,7 @@ public class Servidor {
 
     // traduce un texto de la dirección (por ejemplo "%C3%A9" es "é")
     // si viene mal escrito regresa "" y la validación lo rechaza
-    private static String decodificar(String texto) {
+    public static String decodificar(String texto) {
         try {
             return URLDecoder.decode(texto, StandardCharsets.UTF_8);
         } catch (IllegalArgumentException e) {
@@ -869,7 +869,7 @@ public class Servidor {
     }
 
     // regresa el valor de un dato, o "" si no vino
-    private static String parametro(HashMap<String, String> parametros, String nombre) {
+    public static String parametro(HashMap<String, String> parametros, String nombre) {
         String valor = parametros.get(nombre);
         if (valor == null) {
             return "";
@@ -878,7 +878,7 @@ public class Servidor {
     }
 
     // contesta que todo salió bien: {"ok":true,"mensaje":"...", ...}
-    private static void responderOk(HttpExchange intercambio, String mensaje, String extra) throws IOException {
+    public static void responderOk(HttpExchange intercambio, String mensaje, String extra) throws IOException {
         String json = "{\"ok\":true,\"mensaje\":" + texto(mensaje);
         if (!extra.isEmpty()) {
             json += "," + extra;
@@ -887,18 +887,18 @@ public class Servidor {
     }
 
     // contesta un error: {"ok":false,"error":"..."} con código 400
-    private static void responderError(HttpExchange intercambio, String mensaje) throws IOException {
+    public static void responderError(HttpExchange intercambio, String mensaje) throws IOException {
         responderJson(intercambio, 400, "{\"ok\":false,\"error\":" + texto(mensaje) + "}");
     }
 
     // contesta con texto JSON
-    private static void responderJson(HttpExchange intercambio, int codigo, String json) throws IOException {
+    public static void responderJson(HttpExchange intercambio, int codigo, String json) throws IOException {
         enviar(intercambio, codigo, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
     }
 
     // manda la respuesta: el código (200 = bien, 400 = dato inválido,
     // 404 = no existe), el tipo de contenido y el contenido
-    private static void enviar(HttpExchange intercambio, int codigo, String tipo, byte[] contenido) throws IOException {
+    public static void enviar(HttpExchange intercambio, int codigo, String tipo, byte[] contenido) throws IOException {
         intercambio.getResponseHeaders().set("Content-Type", tipo);
         intercambio.getResponseHeaders().set("Cache-Control", "no-store");
         intercambio.sendResponseHeaders(codigo, contenido.length);
