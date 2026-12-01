@@ -57,13 +57,13 @@ public class Datos {
     // ===== Catálogo de productos (listas paralelas) =====
 
     // nombre de cada producto
-    public static final ArrayList<String> nombres = new ArrayList<>();
+    public static ArrayList<String> nombres = new ArrayList<>();
 
     // precio de cada producto (sin IVA)
-    public static final ArrayList<Double> precios = new ArrayList<>();
+    public static ArrayList<Double> precios = new ArrayList<>();
 
     // piezas que hay de cada producto
-    public static final ArrayList<Integer> existencias = new ArrayList<>();
+    public static ArrayList<Integer> existencias = new ArrayList<>();
 
     // ===== Ventas de la semana por producto =====
 
@@ -73,7 +73,7 @@ public class Datos {
      * piezas del producto p que se vendieron el día d. Todo junto funciona
      * como una matriz de productos x días.
      */
-    public static final ArrayList<int[]> unidadesVendidas = new ArrayList<>();
+    public static ArrayList<int[]> unidadesVendidas = new ArrayList<>();
 
     /*
      * Lo que se vendió en dinero de cada producto en cada día (precio x
@@ -81,24 +81,24 @@ public class Datos {
      * cambia a mitad de semana, el reporte tiene que respetar el precio con
      * el que se vendió.
      */
-    public static final ArrayList<double[]> importesVendidos = new ArrayList<>();
+    public static ArrayList<double[]> importesVendidos = new ArrayList<>();
 
     // ===== Resumen de la caja por día (una casilla por día) =====
 
     // cuántas ventas (tickets) se cobraron cada día
-    public static final int[] ticketsDia = new int[NUM_DIAS];
+    public static int[] ticketsDia = new int[NUM_DIAS];
 
     // suma de los subtotales de cada día
-    public static final double[] subtotalDia = new double[NUM_DIAS];
+    public static double[] subtotalDia = new double[NUM_DIAS];
 
     // suma de los descuentos que se dieron cada día
-    public static final double[] descuentoDia = new double[NUM_DIAS];
+    public static double[] descuentoDia = new double[NUM_DIAS];
 
     // suma del IVA cobrado cada día
-    public static final double[] ivaDia = new double[NUM_DIAS];
+    public static double[] ivaDia = new double[NUM_DIAS];
 
     // total cobrado cada día (ya con descuento e IVA)
-    public static final double[] totalDia = new double[NUM_DIAS];
+    public static double[] totalDia = new double[NUM_DIAS];
 
     // ===== Control de la semana =====
 
@@ -129,7 +129,7 @@ public class Datos {
     // regresa su posición, o -1 si no existe
     public static int buscarPorNombre(String nombre) {
         for (int i = 0; i < nombres.size(); i++) {
-            if (nombres.get(i).equalsIgnoreCase(nombre)) {
+            if (nombres.get(i).toLowerCase().equals(nombre.toLowerCase())) {
                 return i;
             }
         }

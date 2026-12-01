@@ -24,7 +24,7 @@ import javax.swing.UIManager;
 public class Consola {
 
     // el lector del teclado (se usa en modo consola)
-    public static final Scanner teclado = new Scanner(System.in);
+    public static Scanner teclado = new Scanner(System.in);
 
     // true si se usan ventanas, false si se usa la consola
     public static boolean modoVentanas = false;
@@ -140,7 +140,7 @@ public class Consola {
         do {
             texto = leerLinea(mensaje);
             valido = false;
-            if (texto.isEmpty()) {
+            if (texto.length() == 0) {
                 mostrarError("El dato no puede quedar vacío.");
             } else if (texto.length() > longitudMaxima) {
                 mostrarError("Escribe máximo " + longitudMaxima + " caracteres.");
@@ -215,7 +215,7 @@ public class Consola {
                 mostrarError("Responde s (sí) o n (no).");
             }
         } while (!valida);
-        return respuesta.startsWith("s");
+        return respuesta.charAt(0) == 's';
     }
 
     /*
@@ -261,7 +261,7 @@ public class Consola {
     // en ventanas muestra lo que quedó pendiente (por ejemplo la despedida)
     // en consola no hace nada porque ya se mostró
     public static void mostrarPendiente() {
-        if (modoVentanas && !pantalla.isEmpty()) {
+        if (modoVentanas && pantalla.length() > 0) {
             JOptionPane.showMessageDialog(null, armarVentana(""), TITULO_VENTANA,
                     JOptionPane.PLAIN_MESSAGE);
             pantalla = "";
@@ -273,7 +273,7 @@ public class Consola {
     // revisa si el texto es un número entero (puede llevar signo menos al inicio)
     public static boolean esEntero(String texto) {
         int inicio = 0;
-        if (texto.startsWith("-")) {
+        if (texto.length() > 0 && texto.charAt(0) == '-') {
             inicio = 1;
         }
         int digitos = texto.length() - inicio;
@@ -334,9 +334,19 @@ public class Consola {
         }
     }
 
+    // arma un texto con el mismo símbolo repetido varias veces
+    // por ejemplo repetir("-", 5) regresa "-----"
+    public static String repetir(String simbolo, int veces) {
+        String resultado = "";
+        for (int i = 0; i < veces; i++) {
+            resultado += simbolo;
+        }
+        return resultado;
+    }
+
     // escribe una línea separadora
     public static void linea() {
-        String separador = "  " + "-".repeat(ANCHO);
+        String separador = "  " + repetir("-", ANCHO);
         if (modoVentanas) {
             pantalla += "<font color='" + COLOR_LINEAS + "'>" + aHtml(separador) + "</font><br>";
         } else {
@@ -351,9 +361,9 @@ public class Consola {
             pantalla += encabezado(texto);
         } else {
             escribir("");
-            escribir("  " + "=".repeat(ANCHO));
+            escribir("  " + repetir("=", ANCHO));
             escribir("   " + texto);
-            escribir("  " + "=".repeat(ANCHO));
+            escribir("  " + repetir("=", ANCHO));
         }
     }
 
@@ -408,7 +418,7 @@ public class Consola {
     // las tablas se vean en columnas.
     public static String armarVentana(String pregunta) {
         String html = "<html><body style='font-family: Monospaced; font-size: 12pt'>" + pantalla;
-        if (!pregunta.trim().isEmpty()) {
+        if (pregunta.trim().length() > 0) {
             html += "<br><font face='SansSerif' size='5' color='" + COLOR_PRINCIPAL + "'><b>"
                     + aHtml(pregunta.trim()) + "</b></font>";
         }

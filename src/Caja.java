@@ -118,7 +118,7 @@ public class Caja {
         }
 
         // si el producto ya estaba en el ticket, nada más se le suman las piezas
-        int renglon = productos.indexOf(indice);
+        int renglon = buscarRenglon(indice, productos);
         if (renglon == -1) {
             productos.add(indice);
             cantidades.add(cantidad);
@@ -129,7 +129,7 @@ public class Caja {
 
     // quita un renglón completo del ticket
     public static void quitarDelTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
-        if (productos.isEmpty()) {
+        if (productos.size() == 0) {
             Consola.mostrarError("El ticket está vacío.");
             Consola.pausa();
             return;
@@ -146,7 +146,7 @@ public class Caja {
 
     // pregunta si se quiere cancelar la venta; regresa true si se canceló
     public static boolean cancelarVenta(ArrayList<Integer> productos) {
-        if (productos.isEmpty()) {
+        if (productos.size() == 0) {
             return true;
         }
         if (Consola.leerSiNo("¿Cancelar la venta? Se descartará el ticket (s/n): ")) {
@@ -160,7 +160,7 @@ public class Caja {
     // calcula los totales, pide el pago, guarda la venta y muestra el ticket
     // regresa true si sí se cobró
     public static boolean cobrar(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
-        if (productos.isEmpty()) {
+        if (productos.size() == 0) {
             Consola.mostrarError("Agrega al menos un producto antes de cobrar.");
             Consola.pausa();
             return false;
@@ -318,9 +318,20 @@ public class Caja {
 
     // ===== Mostrar el ticket =====
 
+    // busca en qué renglón del ticket está un producto
+    // regresa el número de renglón, o -1 si el producto no está en el ticket
+    public static int buscarRenglon(int indice, ArrayList<Integer> productos) {
+        for (int r = 0; r < productos.size(); r++) {
+            if (productos.get(r) == indice) {
+                return r;
+            }
+        }
+        return -1;
+    }
+
     // cuántas piezas de un producto ya están en el ticket (0 si no está)
     public static int cantidadEnTicket(int indice, ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
-        int renglon = productos.indexOf(indice);
+        int renglon = buscarRenglon(indice, productos);
         if (renglon == -1) {
             return 0;
         }
@@ -334,7 +345,7 @@ public class Caja {
         Consola.linea();
         for (int i = 0; i < Datos.totalProductos(); i++) {
             int disponible = Datos.existencias.get(i) - cantidadEnTicket(i, productos, cantidades);
-            String textoDisponible = String.valueOf(disponible);
+            String textoDisponible = "" + disponible;
             if (disponible == 0) {
                 textoDisponible = "AGOTADO";
             }
@@ -345,7 +356,7 @@ public class Caja {
 
     // muestra lo que lleva el ticket y su subtotal
     public static void mostrarTicket(ArrayList<Integer> productos, ArrayList<Integer> cantidades) {
-        if (productos.isEmpty()) {
+        if (productos.size() == 0) {
             Consola.escribir("  (El ticket está vacío)");
             return;
         }

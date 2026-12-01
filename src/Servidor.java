@@ -666,7 +666,7 @@ public class Servidor {
             }
             int indice = Integer.parseInt(partes[0].trim()) - 1;
             int cantidad = Integer.parseInt(partes[1].trim());
-            int renglon = productos.indexOf(indice);
+            int renglon = Caja.buscarRenglon(indice, productos);
             if (renglon == -1) {
                 productos.add(indice);
                 cantidades.add(cantidad);

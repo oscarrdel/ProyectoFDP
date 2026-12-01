@@ -172,13 +172,13 @@ public class Reportes {
                 piezasProducto += Datos.unidadesVendidas.get(i)[d];
             }
             if (piezasProducto == 0) {
-                if (!sinVentas.isEmpty()) {
+                if (sinVentas.length() > 0) {
                     sinVentas += ", ";
                 }
                 sinVentas += Datos.nombres.get(i);
             }
         }
-        if (!sinVentas.isEmpty()) {
+        if (sinVentas.length() > 0) {
             Consola.escribir("  Productos sin ventas:       " + sinVentas);
         }
     }
@@ -248,4 +248,5 @@ public class Reportes {
                 + " (" + diasTranscurridos + " día(s) transcurrido(s))");
         Consola.escribir("  Promedio por ticket:    " + Consola.dinero(ticketPromedio));
     }
+
 }
