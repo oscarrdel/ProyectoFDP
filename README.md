@@ -8,7 +8,7 @@ Aplicación de consola en Java para una cafetería universitaria: administra el 
 
 **Docente:** Nora Esmeralda Cancela Garcia
 
-El documento técnico está en [docs/Documento_Tecnico_GESTIVA.docx](docs/Documento_Tecnico_GESTIVA.docx).
+El documento técnico está en [docs/Documento_Tecnico_GESTIVA.docx](docs/Documento_Tecnico_GESTIVA.docx) y el manual de usuario en [docs/Manual_de_Usuario_GESTIVA.docx](docs/Manual_de_Usuario_GESTIVA.docx).
 
 ## Cómo compilar y ejecutar
 
