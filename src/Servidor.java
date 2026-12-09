@@ -15,7 +15,7 @@ import javax.swing.JOptionPane;
 
 /*
  * Servidor.java  (versión web)
- * Este archivo hace que el SIGIP funcione como un servidor web pequeño,
+ * Este archivo hace que el GESTIVA funcione como un servidor web pequeño,
  * para poder usar la página web/index.html desde el navegador.
  *
  * Cómo funciona:
@@ -59,10 +59,10 @@ public class Servidor {
             servidor = HttpServer.create(new InetSocketAddress("localhost", PUERTO), 0);
         } catch (IOException e) {
             String aviso = "No se pudo abrir el puerto " + PUERTO
-                    + ". Revisa que no haya otro SIGIP web abierto.";
+                    + ". Revisa que no haya otro GESTIVA web abierto.";
             System.out.println(aviso);
             if (conVentana) {
-                JOptionPane.showMessageDialog(null, aviso, "SIGIP", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(null, aviso, "GESTIVA", JOptionPane.ERROR_MESSAGE);
                 System.exit(1);
             }
             return;
@@ -91,22 +91,22 @@ public class Servidor {
         servidor.start();
 
         String direccion = "http://localhost:" + PUERTO;
-        System.out.println("SIGIP web activo en " + direccion + "  (Ctrl+C para apagar)");
+        System.out.println("GESTIVA web activo en " + direccion + "  (Ctrl+C para apagar)");
         abrirNavegador(direccion);
 
         if (conVentana) {
             JOptionPane.showMessageDialog(null,
-                    "<html><b>El SIGIP web está activo.</b><br><br>Abre en el navegador:<br><b>"
+                    "<html><b>El GESTIVA web está activo.</b><br><br>Abre en el navegador:<br><b>"
                             + direccion + "</b><br><br>Presiona Aceptar para apagar el servidor.</html>",
-                    "SIGIP - Servidor web", JOptionPane.PLAIN_MESSAGE);
+                    "GESTIVA - Servidor web", JOptionPane.PLAIN_MESSAGE);
             System.exit(0);
         }
     }
 
     // abre la página en el navegador (si la computadora lo permite)
     public static void abrirNavegador(String direccion) {
-        // con "java -Dsigip.navegador=no ..." no se abre (lo usamos para las pruebas)
-        if ("no".equals(System.getProperty("sigip.navegador"))) {
+        // con "java -Dgestiva.navegador=no ..." no se abre (lo usamos para las pruebas)
+        if ("no".equals(System.getProperty("gestiva.navegador"))) {
             return;
         }
         if (!Desktop.isDesktopSupported()

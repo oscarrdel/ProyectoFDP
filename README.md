@@ -1,4 +1,4 @@
-# SIGIP — Sistema de Gestión de Inventario y Punto de Venta
+# GESTIVA — Gestión de Inventario y Ventas Automatizada
 
 Proyecto final integrador de **Fundamentos de Programación** (Ingeniería en Sistemas Computacionales, primer semestre).
 
@@ -8,7 +8,7 @@ Aplicación de consola en Java para una cafetería universitaria: administra el 
 
 **Docente:** Nora Esmeralda Cancela Garcia
 
-El documento técnico está en [docs/Documento_Tecnico_SIGIP.docx](docs/Documento_Tecnico_SIGIP.docx).
+El documento técnico está en [docs/Documento_Tecnico_GESTIVA.docx](docs/Documento_Tecnico_GESTIVA.docx).
 
 ## Cómo compilar y ejecutar
 

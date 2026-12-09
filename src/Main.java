@@ -1,5 +1,5 @@
 /*
- * SIGIP - Sistema de Gestión de Inventario y Punto de Venta
+ * GESTIVA - Gestión de Inventario y Ventas Automatizada
  * Proyecto final de Fundamentos de Programación
  * Equipo: Ian Alfonso Garcia Rubio, Raul Emilio Mendez Mendez y
  * Oscar Gabriel Reyes Delgado
@@ -35,7 +35,7 @@ public class Main {
             }
         }
 
-        Consola.titulo("SIGIP - Sistema de Gestión de Inventario y Punto de Venta");
+        Consola.titulo("GESTIVA - Gestión de Inventario y Ventas Automatizada");
         Consola.escribir("  Cafetería universitaria");
         Consola.escribir("");
         if (Consola.leerSiNo("¿Deseas cargar productos de ejemplo? (s/n): ")) {
@@ -70,7 +70,7 @@ public class Main {
             }
         } while (opcion != 0);
 
-        Consola.escribir("\n  Gracias por usar SIGIP. ¡Hasta luego!");
+        Consola.escribir("\n  Gracias por usar GESTIVA. ¡Hasta luego!");
         Consola.mostrarPendiente();
         System.exit(0);     // cierra todo, también las ventanas si se usaron
     }

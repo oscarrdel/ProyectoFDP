@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SIGIP · Cafetería universitaria</title>
+<title>GESTIVA · Cafetería universitaria</title>
 <!--
-  SIGIP - Interfaz web.
+  GESTIVA - Interfaz web.
   Esta página NO calcula nada del negocio: solo muestra datos y le pide todo
   a Java (módulo Servidor) con fetch(). Todo está en este archivo (HTML, CSS y
   JavaScript) y no usa internet, para que funcione en la feria sin red.
@@ -338,7 +338,7 @@
 <header>
   <div class="marca">
     <div class="logo">☕</div>
-    <div><b>SIGIP</b><small>Cafetería universitaria</small></div>
+    <div><b>GESTIVA</b><small>Cafetería universitaria</small></div>
   </div>
   <nav>
     <button data-vista="caja" class="activa">Caja</button>
@@ -481,7 +481,7 @@
 
 <script>
 /* =====================================================================
-   SIGIP - lógica de la página.
+   GESTIVA - lógica de la página.
    Regla de oro: la página NO calcula precios, descuentos, IVA ni totales.
    Todo eso lo responde Java. Aquí solo se guarda QUÉ hay en el ticket
    (código y cantidad) y se dibuja lo que Java contesta.
@@ -511,7 +511,7 @@ async function api(ruta, datos) {
     const respuesta = await fetch(ruta, opciones);
     return await respuesta.json();
   } catch (e) {
-    return { ok: false, error: "No hay conexión con el SIGIP. ¿Sigue abierto el programa en Java?" };
+    return { ok: false, error: "No hay conexión con el GESTIVA. ¿Sigue abierto el programa en Java?" };
   }
 }
 
@@ -759,7 +759,7 @@ function mostrarRecibo(r) {
   const descuento = r.descuento > 0
     ? `<div class="fila"><span>Descuento (${pctDescuento} %)</span><span>−${dinero(r.descuento)}</span></div>` : "";
   $("recibo").innerHTML = `
-    <h3>☕ SIGIP · Cafetería</h3>
+    <h3>☕ GESTIVA · Cafetería</h3>
     <div class="centro">Folio ${r.folio} · ${esc(r.dia)}</div>
     <hr>${renglones}<hr>
     <div class="fila"><span>Subtotal</span><span>${dinero(r.subtotal)}</span></div>
@@ -1042,13 +1042,13 @@ document.querySelectorAll("[data-cerrar]").forEach((b) => b.addEventListener("cl
 function ponerTema(tema) {
   document.documentElement.dataset.tema = tema;
   $("botonTema").textContent = tema === "oscuro" ? "☀️" : "🌙";
-  try { localStorage.setItem("sigip-tema", tema); } catch (e) { /* sin almacenamiento: no pasa nada */ }
+  try { localStorage.setItem("gestiva-tema", tema); } catch (e) { /* sin almacenamiento: no pasa nada */ }
 }
 $("botonTema").addEventListener("click", () => ponerTema(document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro"));
 
 (function iniciar() {
   let tema = null;
-  try { tema = localStorage.getItem("sigip-tema"); } catch (e) { /* ignorar */ }
+  try { tema = localStorage.getItem("gestiva-tema"); } catch (e) { /* ignorar */ }
   if (!tema) tema = window.matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
   ponerTema(tema);
   cargarEstado().then(cargarCatalogo);

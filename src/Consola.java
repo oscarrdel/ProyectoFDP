@@ -36,7 +36,7 @@ public class Consola {
     public static String pantalla = "";
 
     // título que llevan todas las ventanas
-    public static final String TITULO_VENTANA = "SIGIP - Cafetería universitaria";
+    public static final String TITULO_VENTANA = "GESTIVA - Cafetería universitaria";
 
     // colores de las ventanas en formato HTML (#rojo verde azul)
     public static final String COLOR_PRINCIPAL = "#467886";   // azul de la portada
@@ -66,8 +66,8 @@ public class Consola {
     public static void elegirModo() {
         configurarEstilo();
         String[] modos = {"Ventanas", "Consola", "Web"};
-        String mensaje = "<html>" + encabezado("SIGIP")
-                + "<br>Sistema de Gestión de Inventario y Punto de Venta"
+        String mensaje = "<html>" + encabezado("GESTIVA")
+                + "<br>Gestión de Inventario y Ventas Automatizada"
                 + "<br><br><b>¿Cómo quieres usar el sistema?</b></html>";
         int eleccion = JOptionPane.showOptionDialog(null, mensaje, TITULO_VENTANA,
                 JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, modos, modos[0]);
